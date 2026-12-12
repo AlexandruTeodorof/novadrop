@@ -76,7 +76,10 @@ export function VenueClient() {
 
     try {
       const demoKey = new URLSearchParams(window.location.search).get("demo") ?? "";
-      const seedRes = await fetch("/demo/density?key=" + encodeURIComponent(demoKey), { method: "POST" });
+      const seedRes = await fetch("/demo/density", {
+        method: "POST",
+        headers: { "x-demo-key": demoKey },
+      });
       const seedData = await seedRes.json();
       if (!seedRes.ok) {
         setDensityError(seedData.hint ?? "Demo seed failed");

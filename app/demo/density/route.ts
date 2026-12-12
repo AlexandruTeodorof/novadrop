@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 const FOOD_COURT = { lat: 44.4268, lng: 26.1025 };
 
 export async function POST(req: NextRequest) {
-  const demoKey = req.nextUrl.searchParams.get("key");
-  if (demoKey !== process.env.DEMO_KEY) {
+  const demoKey = req.headers.get("x-demo-key");
+  if (!demoKey || demoKey !== process.env.DEMO_KEY) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "no_seeded_fans", hint: "Run npm run demo:reset first" }, { status: 400 });
   }
 
-  await sb.from("fan_locations").delete().neq("fan_id", "00000000-0000-0000-0000-000000000000");
+  const fanIds = fans.map((f) => f.id);
+  await sb.from("fan_locations").delete().in("fan_id", fanIds);
 
   const rows = fans.map((f) => ({
     fan_id: f.id,
