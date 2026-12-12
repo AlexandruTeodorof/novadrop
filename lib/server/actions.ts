@@ -1114,6 +1114,23 @@ Return each line on its own line, nothing else.`,
   }
 }
 
+// ─── Narrator cache (avoid LLM call on every venue poll) ───
+
+let _narratorCache: { lines: NarratorLine[]; ts: number } = { lines: [], ts: 0 };
+const NARRATOR_CACHE_MS = 60_000;
+
+async function getCachedNarratorLines(): Promise<NarratorLine[]> {
+  if (Date.now() - _narratorCache.ts < NARRATOR_CACHE_MS && _narratorCache.lines.length > 0) {
+    return _narratorCache.lines;
+  }
+  const result = await getNarratorLines(3);
+  if (result.ok && result.data.length > 0) {
+    _narratorCache = { lines: result.data, ts: Date.now() };
+    return result.data;
+  }
+  return [];
+}
+
 // ─── Venue screen (read-only, no auth) ───
 
 export interface VenueData {
@@ -1199,12 +1216,9 @@ export async function getVenueData(): Promise<ActionResult<VenueData>> {
     });
   }
 
-  // Narrator lines — try AI first, fall back to raw event formatting
-  let narratorLines: NarratorLine[] = [];
-  const narratorResult = await getNarratorLines(3);
-  if (narratorResult.ok && narratorResult.data.length > 0) {
-    narratorLines = narratorResult.data;
-  } else {
+  // Narrator lines — cached AI call (at most once per 60s), fallback to raw events
+  let narratorLines: NarratorLine[] = await getCachedNarratorLines();
+  if (!narratorLines.length) {
     const { data: events } = await sb
       .from("ai_events")
       .select("*")
@@ -1237,18 +1251,27 @@ export async function composeDropTitle(
 ): Promise<ActionResult<string>> {
   const sb = await createClient();
   const userId = await uid();
+  if (!userId) return { ok: false, error: "unknown" };
 
-  const model = await resolveModel(sb, userId ?? undefined);
-  if (!model) return { ok: true, data: description.slice(0, 40) };
+  const { data: partner } = await sb
+    .from("partners")
+    .select("id")
+    .eq("auth_user_id", userId)
+    .single();
+  if (!partner) return { ok: false, error: "unknown" };
+
+  const input = description.slice(0, 200);
+  const model = await resolveModel(sb, userId);
+  if (!model) return { ok: true, data: input.slice(0, 40) };
 
   try {
     const { text } = await generateText({
       model,
       system: SYSTEM_PROMPTS.dropComposer,
-      prompt: description,
+      prompt: input,
     });
     return { ok: true, data: text.trim().slice(0, 40) };
   } catch {
-    return { ok: true, data: description.slice(0, 40) };
+    return { ok: true, data: input.slice(0, 40) };
   }
 }
