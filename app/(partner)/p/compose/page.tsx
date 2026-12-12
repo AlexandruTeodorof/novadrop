@@ -321,7 +321,7 @@ export default function ComposePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-nd-void/70 p-6">
           <div className="nd-card w-full max-w-sm p-6 space-y-4">
             <p className="nd-h2 text-center">
-              Launch to {audience ?? 0} fans?
+              {type === "perk" ? "Launch perk?" : `Launch to ${audience ?? 0} fans?`}
             </p>
             <p className="nd-small text-center">
               Uses 1 of your {dropsLeft} drops today
