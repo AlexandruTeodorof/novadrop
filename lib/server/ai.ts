@@ -31,6 +31,7 @@ export async function resolveModel(
   supabase: SupabaseClient,
   userId?: string,
 ) {
+  // User's own key takes priority when explicitly configured
   if (userId) {
     const { data } = await supabase
       .from("ai_configs")
@@ -44,11 +45,12 @@ export async function resolveModel(
     }
   }
 
-  if (process.env.ANTHROPIC_API_KEY) {
-    return createProvider("anthropic")(DEFAULT_MODELS.anthropic);
-  }
+  // System default: OpenAI first (hackathon primary key)
   if (process.env.OPENAI_API_KEY) {
     return createProvider("openai")(DEFAULT_MODELS.openai);
+  }
+  if (process.env.ANTHROPIC_API_KEY) {
+    return createProvider("anthropic")(DEFAULT_MODELS.anthropic);
   }
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return createProvider("google")(DEFAULT_MODELS.google);
