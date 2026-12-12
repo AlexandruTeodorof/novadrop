@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Users, Rocket } from "lucide-react";
+import { ArrowLeft, ChevronDown, Users, Rocket } from "lucide-react";
 import Link from "next/link";
 import {
   getPartnerDashboard,
@@ -160,7 +160,7 @@ export default function ComposePage() {
           }
           min={1}
           max={500}
-          className="nd-input w-24"
+          className="nd-input !w-24"
         />
       </div>
 
@@ -187,12 +187,12 @@ export default function ComposePage() {
             <label className="nd-small mb-1.5 block">
               Free time
             </label>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {FREE_MIN_OPTIONS.map((m) => (
                 <button
                   key={m}
                   onClick={() => setFreeMin(m)}
-                  className={`nd-chip flex-1 ${freeMin === m ? "nd-chip-active" : ""}`}
+                  className={`nd-chip ${freeMin === m ? "nd-chip-active" : ""}`}
                 >
                   {m}+
                 </button>
@@ -208,19 +208,22 @@ export default function ComposePage() {
             <label className="nd-small mb-1.5 block">
               Interest
             </label>
-            <select
-              value={interest}
-              onChange={(e) =>
-                setInterest(e.target.value as InterestTag | "any")
-              }
-              className="nd-input appearance-none"
-            >
-              {INTEREST_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={interest}
+                onChange={(e) =>
+                  setInterest(e.target.value as InterestTag | "any")
+                }
+                className="nd-input appearance-none pr-10"
+              >
+                {INTEREST_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40 pointer-events-none" />
+            </div>
           </div>
 
           {/* Min tier */}
@@ -228,17 +231,20 @@ export default function ComposePage() {
             <label className="nd-small mb-1.5 block">
               Min tier
             </label>
-            <select
-              value={minTier}
-              onChange={(e) => setMinTier(e.target.value as TierName)}
-              className="nd-input appearance-none"
-            >
-              {TIER_OPTIONS.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={minTier}
+                onChange={(e) => setMinTier(e.target.value as TierName)}
+                className="nd-input appearance-none pr-10"
+              >
+                {TIER_OPTIONS.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40 pointer-events-none" />
+            </div>
           </div>
         </div>
       )}
@@ -267,7 +273,7 @@ export default function ComposePage() {
           <label className="nd-small mb-1.5 block">
             Duration
           </label>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {DURATION_OPTIONS.map((d) => {
               const disabled = d > freeMin;
               return (
@@ -275,7 +281,7 @@ export default function ComposePage() {
                   key={d}
                   disabled={disabled}
                   onClick={() => setDurationMin(d)}
-                  className={`nd-chip flex-1 ${
+                  className={`nd-chip ${
                     durationMin === d && !disabled
                       ? "nd-chip-active"
                       : disabled
@@ -283,7 +289,7 @@ export default function ComposePage() {
                         : ""
                   }`}
                 >
-                  {d} min
+                  {d}m
                 </button>
               );
             })}
