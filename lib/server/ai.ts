@@ -7,7 +7,7 @@ import { z } from "zod";
 type Provider = "anthropic" | "openai" | "google";
 
 const DEFAULT_MODELS: Record<Provider, string> = {
-  anthropic: "claude-sonnet-4-20250514",
+  anthropic: "claude-haiku-3-5-20241022",
   openai: "gpt-4o-mini",
   google: "gemini-2.0-flash",
 };
