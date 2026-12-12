@@ -194,8 +194,12 @@ export function FeedClient({
             <button
               onClick={async () => {
                 setAiLoading(true);
-                const r = await getAiCompanionSuggestion();
-                setAiSuggestion(r.ok ? r.data : "Something went wrong. Try again!");
+                try {
+                  const r = await getAiCompanionSuggestion();
+                  setAiSuggestion(r.ok ? r.data : "AI is not available right now.");
+                } catch {
+                  setAiSuggestion("Could not reach AI. Try again in a moment.");
+                }
                 setAiLoading(false);
               }}
               disabled={aiLoading}

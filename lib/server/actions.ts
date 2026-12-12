@@ -1053,8 +1053,11 @@ export async function getAiAdvisorSuggestion(
     .order("starts_at", { ascending: false })
     .limit(5);
 
-  // Get zone density
-  const { data: density } = await sb.rpc("get_zone_density");
+  let density: unknown = null;
+  try {
+    const r = await sb.rpc("get_zone_density");
+    density = r.data;
+  } catch { /* density stays null */ }
 
   try {
     const { text } = await generateText({
@@ -1062,11 +1065,12 @@ export async function getAiAdvisorSuggestion(
       system: SYSTEM_PROMPTS.partnerAdvisor,
       prompt: `Partner: ${partner.name} (zone: ${partner.zone})
 Recent drops: ${JSON.stringify(recentDrops ?? [])}
-Current crowd density: ${JSON.stringify(density)}
+Current crowd density: ${JSON.stringify(density ?? "unavailable")}
 Question: ${context}`,
     });
     return { ok: true, data: text };
-  } catch {
+  } catch (e) {
+    console.error("AI advisor error:", e);
     return { ok: true, data: "AI temporarily unavailable. Try again shortly." };
   }
 }
@@ -1286,22 +1290,22 @@ export async function getAiCompanionSuggestion(): Promise<ActionResult<string>> 
 
   const { data: fan } = await sb
     .from("fans")
-    .select("nickname, interests, points, tier, picked_show_ids")
-    .eq("auth_user_id", userId)
+    .select("nickname, interests, points, tier")
+    .eq("id", userId)
     .single();
 
-  if (!fan) return { ok: false, error: "unknown" };
+  if (!fan) return { ok: true, data: "Sign in to get personalized suggestions!" };
 
   const { data: drops } = await sb
     .from("drops")
-    .select("title, type, cap, claimed_count, starts_at, ends_at, partners(name)")
+    .select("title, type, cap, claimed_count, starts_at, ends_at")
     .gte("ends_at", new Date().toISOString())
     .order("ends_at", { ascending: true })
     .limit(5);
 
   const { data: challenges } = await sb
     .from("challenges")
-    .select("title, duration_min, points, partners(name)")
+    .select("title, duration_min, points")
     .limit(5);
 
   const { data: shows } = await sb
@@ -1322,7 +1326,8 @@ Upcoming shows: ${JSON.stringify(shows ?? [])}
 Current time: ${new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit" })}`,
     });
     return { ok: true, data: text.trim() };
-  } catch {
+  } catch (e) {
+    console.error("AI companion error:", e);
     return { ok: true, data: "Hmm, I couldn't think of anything right now. Try again in a moment!" };
   }
 }
