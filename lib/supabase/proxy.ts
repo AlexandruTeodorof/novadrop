@@ -47,16 +47,47 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  const path = request.nextUrl.pathname;
+
+  const isPublic =
+    path === "/" ||
+    path.startsWith("/login") ||
+    path.startsWith("/auth") ||
+    path.startsWith("/design-system") ||
+    path.startsWith("/demo/");
+
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
+  }
+
+  if (user && !isPublic) {
+    const isPartnerRoute = path.startsWith("/p");
+    const isFanRoute =
+      path.startsWith("/feed") ||
+      path.startsWith("/code") ||
+      path.startsWith("/me");
+
+    if (isPartnerRoute || isFanRoute) {
+      const { data: partner } = await supabase
+        .from("partners")
+        .select("id")
+        .eq("auth_user_id", user.sub)
+        .maybeSingle();
+      const isPartner = !!partner;
+
+      if (isPartnerRoute && !isPartner) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/feed";
+        return NextResponse.redirect(url);
+      }
+      if (isFanRoute && isPartner) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/p";
+        return NextResponse.redirect(url);
+      }
+    }
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.

@@ -10,7 +10,26 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-archivo)", "Helvetica Neue", "Arial", "sans-serif"],
+      },
       colors: {
+        nd: {
+          void: "#000000",
+          carbon: "#0A0A0A",
+          graphite: "#111111",
+          eclipse: "#141414",
+          meteor: "#242424",
+          asteroid: "#303030",
+          nova: "#FF5CA8",
+          pulsar: "#FF85C2",
+          purple: "#C1A5FC",
+          ice: "#BCE7FF",
+          orbit: "#2A4EEF",
+          success: "#74CA3B",
+          danger: "#FF6A6A",
+          gold: "#DDBB63",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -44,13 +63,6 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        chart: {
-          "1": "hsl(var(--chart-1))",
-          "2": "hsl(var(--chart-2))",
-          "3": "hsl(var(--chart-3))",
-          "4": "hsl(var(--chart-4))",
-          "5": "hsl(var(--chart-5))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
