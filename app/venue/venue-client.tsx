@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Radio, Users, Zap, Star, Clock, Music, Activity, Send } from "lucide-react";
+import { Radio, Users, Zap, Star, Clock, Music, Activity, Send, Play } from "lucide-react";
 import { getVenueData, runDensityCheck } from "@/lib/server/actions";
 import type { VenueData } from "@/lib/server/actions";
 import type { DensityMap } from "@/lib/contract";
+
+type DemoStep = "idle" | "seeding" | "analyzing" | "detected" | "dispatching" | "done";
 
 function formatCountdown(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
@@ -29,6 +31,23 @@ export function VenueClient() {
   const [questsDispatched, setQuestsDispatched] = useState<number | null>(null);
   const [densityLoading, setDensityLoading] = useState(false);
   const [densityError, setDensityError] = useState<string | null>(null);
+  const [demoStep, setDemoStep] = useState<DemoStep>("idle");
+  const [demoFansPlaced, setDemoFansPlaced] = useState(0);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+
+  useEffect(() => {
+    setIsDemoMode(new URLSearchParams(window.location.search).has("demo"));
+  }, []);
+
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  const refresh = useCallback(async () => {
+    const r = await getVenueData();
+    if (r.ok) {
+      setData(r.data);
+      setClock(r.data.clock);
+    }
+  }, []);
 
   const handleDensityCheck = useCallback(async () => {
     setDensityLoading(true);
@@ -49,13 +68,49 @@ export function VenueClient() {
     }
   }, []);
 
-  const refresh = useCallback(async () => {
-    const r = await getVenueData();
-    if (r.ok) {
-      setData(r.data);
-      setClock(r.data.clock);
+  const handleDemoSequence = useCallback(async () => {
+    setDemoStep("seeding");
+    setDensity(null);
+    setQuestsDispatched(null);
+    setDensityError(null);
+
+    try {
+      const demoKey = new URLSearchParams(window.location.search).get("demo") ?? "";
+      const seedRes = await fetch("/demo/density?key=" + encodeURIComponent(demoKey), { method: "POST" });
+      const seedData = await seedRes.json();
+      if (!seedRes.ok) {
+        setDensityError(seedData.hint ?? "Demo seed failed");
+        setDemoStep("idle");
+        return;
+      }
+      setDemoFansPlaced(seedData.fansPlaced);
+
+      await sleep(1500);
+      setDemoStep("analyzing");
+
+      await sleep(800);
+      const r = await runDensityCheck();
+      if (!r.ok) {
+        setDensityError("Density check failed — sign in as a partner first");
+        setDemoStep("idle");
+        return;
+      }
+
+      setDensity(r.data.densityMap);
+      setDemoStep("detected");
+      await sleep(2000);
+
+      setDemoStep("dispatching");
+      setQuestsDispatched(r.data.questsDispatched);
+      await sleep(1500);
+
+      setDemoStep("done");
+      await refresh();
+    } catch {
+      setDensityError("Demo sequence failed");
+      setDemoStep("idle");
     }
-  }, []);
+  }, [refresh]);
 
   // Poll every 5s
   useEffect(() => {
@@ -147,15 +202,56 @@ export function VenueClient() {
                 <Activity className="w-4 h-4" />
                 CROWD INTELLIGENCE
               </div>
-              <button
-                onClick={handleDensityCheck}
-                disabled={densityLoading}
-                className="nd-btn px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
-              >
-                <Send className="w-4 h-4" />
-                {densityLoading ? "Analyzing…" : "Run Density Check"}
-              </button>
+              <div className="flex items-center gap-2">
+                {isDemoMode && (
+                  <button
+                    onClick={handleDemoSequence}
+                    disabled={demoStep !== "idle" && demoStep !== "done"}
+                    className="px-4 py-2 text-sm flex items-center gap-2 rounded-lg font-bold disabled:opacity-50 bg-nd-danger text-white animate-pulse hover:animate-none"
+                  >
+                    <Play className="w-4 h-4" />
+                    DEMO
+                  </button>
+                )}
+                <button
+                  onClick={handleDensityCheck}
+                  disabled={densityLoading}
+                  className="nd-btn px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Send className="w-4 h-4" />
+                  {densityLoading ? "Analyzing…" : "Run Density Check"}
+                </button>
+              </div>
             </div>
+
+            {demoStep !== "idle" && demoStep !== "done" && (
+              <div className="mb-4 p-4 rounded-lg border-2 border-nd-nova/50 bg-nd-nova/5 text-center">
+                {demoStep === "seeding" && (
+                  <div className="animate-pulse">
+                    <div className="nd-h2 text-nd-nova">Simulating crowd buildup...</div>
+                    <div className="nd-small text-white/50 mt-1">{demoFansPlaced ? `${demoFansPlaced} fans clustering in Food Court` : "Placing fans in Food Court…"}</div>
+                  </div>
+                )}
+                {demoStep === "analyzing" && (
+                  <div className="animate-pulse">
+                    <div className="nd-h2 text-nd-ice">AI analyzing crowd density...</div>
+                    <div className="nd-small text-white/50 mt-1">Scanning GPS data across all zones</div>
+                  </div>
+                )}
+                {demoStep === "detected" && (
+                  <div className="animate-bounce">
+                    <div className="nd-h2 text-nd-danger text-xl">HOTSPOT DETECTED</div>
+                    <div className="nd-small text-nd-danger/70 mt-1">Food Court is overcrowded — dispatching quests</div>
+                  </div>
+                )}
+                {demoStep === "dispatching" && (
+                  <div className="animate-pulse">
+                    <div className="nd-h2 text-nd-success">Dispatching dispersal quests...</div>
+                    <div className="nd-small text-white/50 mt-1">Sending fans to quieter zones with AI-generated challenges</div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {densityError && (
               <p className="nd-small text-nd-danger mb-3">{densityError}</p>
