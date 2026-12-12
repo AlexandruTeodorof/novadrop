@@ -24,11 +24,11 @@ function createProvider(provider: Provider) {
 }
 
 export function resolveModel() {
-  if (process.env.OPENAI_API_KEY) {
-    return createProvider("openai")(DEFAULT_MODELS.openai);
-  }
   if (process.env.ANTHROPIC_API_KEY) {
     return createProvider("anthropic")(DEFAULT_MODELS.anthropic);
+  }
+  if (process.env.OPENAI_API_KEY) {
+    return createProvider("openai")(DEFAULT_MODELS.openai);
   }
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return createProvider("google")(DEFAULT_MODELS.google);
