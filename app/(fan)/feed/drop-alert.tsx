@@ -61,9 +61,9 @@ export function DropAlert({
   const progress = drop.cap > 0 ? (drop.claimedCount / drop.cap) * 100 : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center animate-fade-in">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center animate-fade-in">
       <div className="absolute inset-0 bg-nd-void/70" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-nd-eclipse rounded-t-3xl border-t border-nd-pulsar/30 p-6 pb-8">
+      <div className="relative w-full max-w-md bg-nd-eclipse rounded-t-3xl border-t border-nd-pulsar/30 p-6 pb-[calc(2rem+env(safe-area-inset-bottom))]">
         {/* F3: ⚡ NEW DROP header */}
         <div className="flex items-center gap-2 mb-4">
           <span className="nd-badge bg-nd-nova/15 border border-nd-nova/30 text-nd-nova">

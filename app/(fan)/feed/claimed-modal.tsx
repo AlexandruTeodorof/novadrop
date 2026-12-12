@@ -29,7 +29,7 @@ export function ClaimedModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center animate-fade-in">
       <div className="absolute inset-0 bg-nd-void/80" onClick={onClose} />
       <div className="relative w-full max-w-sm mx-4 nd-card p-6 text-center">
         {/* F4: ✅ You got it */}

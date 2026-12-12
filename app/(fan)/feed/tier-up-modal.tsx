@@ -33,7 +33,7 @@ export function TierUpModal({
   // F6: Gold — screen turns from black to gold with black text
   if (isGold) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center animate-fade-in">
         <div className="absolute inset-0 bg-nd-gold" />
         <div className="relative w-full max-w-sm mx-4 text-center text-nd-void">
           <div className="flex justify-center mb-4">
@@ -67,7 +67,7 @@ export function TierUpModal({
 
   // Silver tier up
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center animate-fade-in">
       <div className="absolute inset-0 bg-gradient-to-b from-[#C0C0C0] to-[#8A8A8A]" />
       <div className="relative w-full max-w-sm mx-4 text-center text-nd-void">
         <div className="flex justify-center mb-4">
