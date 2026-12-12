@@ -1033,6 +1033,52 @@ Question: ${context}`,
   }
 }
 
+export async function getPartnerPulse(): Promise<ActionResult<string>> {
+  const sb = await createClient();
+  const userId = await uid();
+  if (!userId) return { ok: false, error: "unknown" };
+
+  const model = resolveModel();
+  if (!model) return { ok: true, data: "AI is not available right now." };
+
+  const { data: partner } = await sb
+    .from("partners")
+    .select("id, name, zone")
+    .eq("auth_user_id", userId)
+    .single();
+
+  if (!partner) return { ok: false, error: "unknown" };
+
+  const { data: recentDrops } = await sb
+    .from("drops")
+    .select("title, type, cap, claimed_count, starts_at, ends_at")
+    .eq("partner_id", partner.id)
+    .order("starts_at", { ascending: false })
+    .limit(5);
+
+  let density: unknown = null;
+  try {
+    const r = await sb.rpc("get_zone_density");
+    density = r.data;
+  } catch { /* density stays null */ }
+
+  const hasDrops = recentDrops && recentDrops.length > 0;
+
+  try {
+    const { text } = await generateText({
+      model,
+      system: SYSTEM_PROMPTS.partnerPulse,
+      prompt: `Partner: ${partner.name} (zone: ${partner.zone})
+Recent drops: ${hasDrops ? JSON.stringify(recentDrops) : "none yet"}
+Current crowd density: ${JSON.stringify(density ?? "unavailable")}`,
+    });
+    return { ok: true, data: text.trim() };
+  } catch (e) {
+    console.error("Partner pulse error:", e);
+    return { ok: true, data: "Couldn't generate your pulse right now. Try again in a moment!" };
+  }
+}
+
 export async function getNarratorLines(
   count: number = 3,
 ): Promise<ActionResult<NarratorLine[]>> {

@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut, Sparkles, Loader2, MapPin } from "lucide-react";
+import { LogOut, Zap, Loader2, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { getAiAdvisorSuggestion } from "@/lib/server/actions";
+import { getPartnerPulse } from "@/lib/server/actions";
 import type { PartnerDashboard, Drop } from "@/lib/contract";
 
 function LiveDropCard({ drop }: { drop: Drop & { redeemedCount: number } }) {
@@ -63,54 +63,52 @@ function LiveDropCard({ drop }: { drop: Drop & { redeemedCount: number } }) {
   );
 }
 
-function AdvisorSection() {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<string | null>(null);
+function PulseSection() {
+  const [pulse, setPulse] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleAsk = async () => {
-    if (!question.trim() || loading) return;
-    setLoading(true);
-    setAnswer(null);
-    try {
-      const res = await getAiAdvisorSuggestion(question.trim());
-      setAnswer(res.ok ? res.data : "AI unavailable right now.");
-    } catch {
-      setAnswer("Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="nd-card p-4 space-y-3">
-      <div className="nd-label text-nd-purple flex items-center gap-2">
-        <Sparkles className="w-4 h-4" />
-        AI ADVISOR
-      </div>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAsk()}
-          placeholder="When should I launch my next drop?"
-          className="nd-input flex-1 text-sm"
-        />
-        <button
-          onClick={handleAsk}
-          disabled={loading || !question.trim()}
-          className="nd-btn nd-btn-primary px-4 text-sm shrink-0 disabled:opacity-50 flex items-center gap-1.5"
-        >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-          {loading ? "Thinking" : "Ask"}
-        </button>
-      </div>
-      {answer && (
-        <div className="nd-card bg-nd-eclipse p-3 text-sm nd-body text-white/80 animate-fade-in">
-          <span className="nd-label text-[10px] text-nd-purple block mb-1">AI-SUGGESTED</span>
-          {answer}
+    <div>
+      {pulse ? (
+        <div className="nd-card border border-nd-purple/30 bg-nd-purple/5 p-4">
+          <div className="flex items-start gap-3">
+            <Zap className="w-5 h-5 text-nd-purple shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="nd-label text-xs text-nd-purple mb-1">AI INSIGHT</p>
+              <p className="text-sm text-white leading-relaxed">{pulse}</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setPulse(null)}
+            className="nd-btn nd-btn-ghost nd-btn-small w-full mt-3 text-xs"
+          >
+            Dismiss
+          </button>
         </div>
+      ) : (
+        <button
+          onClick={async () => {
+            setLoading(true);
+            try {
+              const r = await getPartnerPulse();
+              setPulse(r.ok ? r.data : "AI is not available right now.");
+            } catch {
+              setPulse("Could not reach AI. Try again in a moment.");
+            }
+            setLoading(false);
+          }}
+          disabled={loading}
+          className="nd-btn nd-btn-ghost w-full flex items-center justify-center gap-2 border border-nd-purple/20 bg-nd-purple/5"
+        >
+          {loading ? (
+            <Loader2 className="w-4 h-4 text-nd-purple animate-spin" />
+          ) : (
+            <Zap className="w-4 h-4 text-nd-purple" />
+          )}
+          <span className="text-sm text-nd-purple font-medium">
+            {loading ? "Analyzing..." : "My Event Pulse"}
+          </span>
+        </button>
       )}
     </div>
   );
@@ -198,7 +196,7 @@ export function DashboardClient({
       </div>
 
       {/* AI Advisor */}
-      <AdvisorSection />
+      <PulseSection />
 
       {/* Action buttons */}
       <div className="flex flex-col gap-3 mt-2">
