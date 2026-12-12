@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Ticket, User } from "lucide-react";
+import { Home, Map, Ticket, User } from "lucide-react";
 
 const tabs = [
   { href: "/feed", label: "Home", icon: Home },
+  { href: "/map", label: "Map", icon: Map },
   { href: "/code", label: "Codes", icon: Ticket },
   { href: "/me", label: "Me", icon: User },
 ] as const;
