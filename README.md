@@ -27,7 +27,12 @@ Open [http://localhost:3000](http://localhost:3000).
 | Styling | `tailwindcss`, `tailwind-merge`, `clsx`, `class-variance-authority`, `tailwindcss-animate` | Utility-first CSS + variant helpers |
 | Theming | `next-themes` | Light/dark mode |
 | Icons | `lucide-react` | Icon library (Lucide only) |
+| QR | `qrcode.react` | QR code generation for challenge/drop codes |
+| QR Scanner | `html5-qrcode` | Camera-based QR code scanning |
+| 3D | `model-viewer` (CDN) | Interactive 3D venue map |
 | Dev | `typescript` (5.x), `eslint`, `eslint-config-next`, `postcss`, `autoprefixer` | Type checking, linting, build tooling |
+| Dev | `@gltf-transform/cli` | 3D model compression (Draco) |
+| Testing | `@playwright/test` | End-to-end browser tests |
 
 **Font:** Archivo (Google Fonts)
 
@@ -41,13 +46,14 @@ This project was built during HACKSTAGE 2026 (12-13 December 2026) using AI-assi
 - Test writing
 - Code review
 
-**In-product AI features (Vercel AI SDK + OpenAI):**
+**In-product AI features (Vercel AI SDK + OpenAI gpt-4o-mini):**
+- **Experience Recap** — "My Festival Story" generates a personalized narrative of a fan's festival experience (challenges done, deals claimed, tier, interests)
+- **Event Pulse** — "My Event Pulse" gives partners actionable recommendations based on their drop performance and crowd density
 - **Crowd Intelligence** — GPS-based density tracking aggregates fan locations into zone heatmaps; the AI detects hotspots and dispatches dispersal quests to quieter zones
 - **AI Narrator** — generates live festival commentary from real-time event data, displayed on the venue screen
-- **Partner Advisor** — answers partner questions about optimal launch timing, pricing, and drop strategy
 - **Drop Title Composer** — suggests catchy drop titles from a description
 
-All AI features use a BYOK (Bring Your Own Key) pattern — fans and partners can connect their own API key. A system fallback key is used when no personal key is set.
+All AI features are powered by a server-side API key (OpenAI, with Anthropic and Google as fallbacks). AI-generated content is labeled in the UI.
 
 All code was reviewed and approved by the team before committing. The product concept, design, user flows and business rules are original work by the team.
 

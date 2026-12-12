@@ -17,7 +17,7 @@ interface HotspotsData {
 }
 
 const ZONE_INFO: Record<string, [string, string]> = {
-  gate: ["Entrance", "The NOVABEACH gate and welcome boulevard."],
+  gate: ["Entrance", "The main gate and welcome boulevard."],
   stage: ["Main Stage", "Headline sets and live shows."],
   forno: ["Food Court", "Wood-fired pizza and terrace."],
   dome: ["Dance Dome", "DJ sets and the Copy the Move challenge."],
@@ -401,6 +401,9 @@ export function MapClient() {
           50% { opacity: 0.9; transform: scale(1.2); }
         }
       `}</style>
+      <p className="nd-small opacity-30 text-center py-2">
+        Demo — fictional partners and artists
+      </p>
     </div>
   );
 }
