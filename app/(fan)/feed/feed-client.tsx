@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Clock, Zap, Target } from "lucide-react";
+import { Zap, Target } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { getFeed } from "@/lib/server/actions";
@@ -103,17 +104,25 @@ export function FeedClient({
 
   return (
     <div className="pb-4">
-      {/* Header — F2: ◉ Novadrop    Ana · Silver */}
       <header className="px-4 pt-5 pb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-nd-nova text-lg">◉</span>
-          <span className="text-base font-bold tracking-tight">Novadrop</span>
-        </div>
-        <span className="text-sm">
-          {fan.nickname} ·{" "}
-          <span className={`font-semibold ${TIER_COLORS[fan.tier]}`}>
-            {fan.tier.charAt(0).toUpperCase() + fan.tier.slice(1)}
-          </span>
+        <Image
+          src="/brand/novadrop-logo_white-pink.svg"
+          alt="Novadrop"
+          width={140}
+          height={36}
+          priority
+          className="h-7 w-auto"
+        />
+        <span
+          className={`nd-badge ${
+            fan.tier === "gold"
+              ? "bg-nd-gold/15 border border-nd-gold text-nd-gold"
+              : fan.tier === "silver"
+                ? "bg-white/10 border border-white/30 text-white/80"
+                : "bg-orange-400/15 border border-orange-400/40 text-orange-400"
+          }`}
+        >
+          {fan.tier.charAt(0).toUpperCase() + fan.tier.slice(1)} · {fan.points}
         </span>
       </header>
 
@@ -138,21 +147,18 @@ export function FeedClient({
 
         {/* Countdown */}
         {feed.nextShow && feed.freeMinutes !== null && (
-          <div className="nd-card p-4">
-            <div className="flex items-center gap-2 text-white/70 mb-1">
-              <Clock className="w-4 h-4" />
-              <span className="text-base font-bold">
-                {formatCountdown(feed.freeMinutes)}
-              </span>
-            </div>
-            <p className="nd-small">
+          <div>
+            <p className="nd-display text-[40px] leading-none tracking-tight">
+              {formatCountdown(feed.freeMinutes).toUpperCase()}
+            </p>
+            <p className="nd-small mt-1">
               until{" "}
               <span className="text-white font-medium">
                 {feed.nextShow.artistName}
               </span>
-            </p>
-            <p className="nd-small text-xs text-white/30">
-              {feed.nextShow.stage} · {formatTime(feed.nextShow.startsAt)}
+              <span className="text-white/40">
+                {" "}· {feed.nextShow.stage}, {formatTime(feed.nextShow.startsAt)}
+              </span>
             </p>
           </div>
         )}
@@ -162,10 +168,10 @@ export function FeedClient({
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-4 h-4 text-nd-nova" />
             <h2 className="nd-label">
-              Live Deals
+              LIVE DEALS
             </h2>
             {feed.activeDrops.length > 0 && (
-              <span className="nd-small text-xs font-medium">
+              <span className="nd-small text-nd-nova font-medium">
                 · {feed.activeDrops.length}
               </span>
             )}
@@ -185,29 +191,32 @@ export function FeedClient({
                   return (
                     <div
                       key={drop.id}
-                      className={`shrink-0 w-[240px] snap-start nd-card p-4 ${
+                      className={`shrink-0 w-[240px] snap-start nd-card border border-nd-pulsar p-4 ${
                         disabled ? "opacity-60" : ""
                       }`}
                     >
-                      <p className="nd-small text-xs mb-0.5">
-                        {drop.partnerName}
+                      <p className="nd-label text-xs text-nd-nova mb-1">
+                        {drop.partnerName.toUpperCase()}
                       </p>
-                      <h3 className="text-base font-bold mb-2 line-clamp-2">
+                      <h3 className="text-lg font-bold mb-2 line-clamp-2">
                         {drop.title}
                       </h3>
-                      <p className="nd-small text-xs mb-3">
-                        {soldOut
-                          ? "Sold out"
-                          : `${drop.cap - drop.claimedCount} left`}
-                        {" · "}
-                        {ended ? "Ended" : timeRemaining(drop.endsAt)}
-                      </p>
+                      <div className="flex items-center justify-between nd-small text-xs mb-3">
+                        <span>
+                          {ended ? "Ended" : timeRemaining(drop.endsAt)}
+                        </span>
+                        <span>
+                          {soldOut
+                            ? "Sold out"
+                            : `${drop.cap - drop.claimedCount} left`}
+                        </span>
+                      </div>
                       {!disabled && (
                         <button
                           onClick={() => setAlertDrop(drop)}
                           className="nd-btn nd-btn-primary nd-btn-small w-full"
                         >
-                          CLAIM
+                          Claim deal
                         </button>
                       )}
                     </div>
@@ -227,7 +236,7 @@ export function FeedClient({
             <div className="flex items-center gap-2 mb-3">
               <Target className="w-4 h-4 text-nd-gold" />
               <h2 className="nd-label">
-                Challenges
+                CHALLENGES FOR YOU
               </h2>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x no-scrollbar">
@@ -257,7 +266,9 @@ export function FeedClient({
         {/* LATER section */}
         {laterShow && (
           <p className="nd-small">
-            LATER: {laterShow.artistName} {formatTime(laterShow.startsAt)}
+            <span className="font-bold text-white/60">LATER</span>{" "}
+            {laterShow.artistName} · {laterShow.stage},{" "}
+            {formatTime(laterShow.startsAt)}
           </p>
         )}
 

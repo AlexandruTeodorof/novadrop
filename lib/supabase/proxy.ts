@@ -54,7 +54,8 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/login") ||
     path.startsWith("/auth") ||
     path.startsWith("/design-system") ||
-    path.startsWith("/demo/");
+    path.startsWith("/demo/") ||
+    path === "/venue";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

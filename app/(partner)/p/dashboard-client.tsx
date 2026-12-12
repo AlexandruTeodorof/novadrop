@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Plus, Ticket, QrCode, LogOut, Zap } from "lucide-react";
+import Image from "next/image";
+import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { PartnerDashboard, Drop } from "@/lib/contract";
 
@@ -31,25 +32,32 @@ function LiveDropCard({ drop }: { drop: Drop & { redeemedCount: number } }) {
     drop.cap > 0 ? Math.round((drop.claimedCount / drop.cap) * 100) : 0;
 
   return (
-    <div className="nd-card p-4 space-y-3">
+    <div className="nd-card border-2 border-nd-pulsar p-5 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="nd-h2 text-base">{drop.title}</span>
-        <span className="nd-badge bg-nd-nova/15 border border-nd-nova text-nd-nova animate-pulse-pink">
-          <Zap className="h-3 w-3" /> LIVE {remaining}
+        <span className="nd-label text-xs text-green-400 tracking-widest">
+          LIVE NOW
+        </span>
+        <span className="nd-numeric text-sm text-white/70">
+          {remaining} left
         </span>
       </div>
-      <div>
-        <div className="flex justify-between nd-small mb-1">
-          <span>claimed {drop.claimedCount}/{drop.cap}</span>
-          <span>redeemed {drop.redeemedCount}</span>
-        </div>
-        <div className="nd-progress">
-          <div
-            className="nd-progress-fill"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+
+      <h3 className="text-lg font-semibold">{drop.title}</h3>
+
+      <div className="flex items-baseline gap-3">
+        <span className="nd-display text-[48px] leading-none tracking-tight">
+          {drop.claimedCount} OF {drop.cap}
+        </span>
+        <span className="nd-small text-white/50 text-base">claimed</span>
       </div>
+
+      <div className="nd-progress">
+        <div className="nd-progress-fill" style={{ width: `${pct}%` }} />
+      </div>
+
+      <p className="text-sm font-medium text-green-400">
+        {drop.redeemedCount} redeemed at the counter
+      </p>
     </div>
   );
 }
@@ -82,82 +90,91 @@ export function DashboardClient({
   };
 
   return (
-    <div className="flex flex-col gap-5 pt-6 pb-4">
-      {/* Header: partner name + [+ Drop] */}
+    <div className="flex flex-col gap-6 pt-6 pb-4">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="nd-h1">{partnerName}</h1>
-        <Link
-          href="/p/compose"
-          className={`nd-btn nd-btn-primary nd-btn-small ${
-            dashboard.dropsLeftToday <= 0
-              ? "pointer-events-none opacity-40"
-              : ""
-          }`}
-        >
-          <Plus className="h-4 w-4" /> Drop
-        </Link>
+        <div className="flex items-center gap-3">
+          <Image
+            src="/brand/novadrop-logo_white-pink.svg"
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7"
+          />
+          <h1 className="nd-h1 text-xl">{partnerName}</h1>
+        </div>
+        <span className="nd-small font-semibold text-white/60">Partner</span>
       </div>
-
-      {/* Drops left */}
-      <p className="nd-small">
-        {dashboard.dropsLeftToday > 0
-          ? `${dashboard.dropsLeftToday} of 3 drops left today`
-          : "You’ve used today’s 3 drops"}
-      </p>
 
       {/* Live drops */}
       {liveDrops.map((d) => (
         <LiveDropCard key={d.id} drop={d} />
       ))}
 
-      {/* Today stats */}
-      <div className="space-y-3">
-        <h2 className="nd-label text-white/50">Today</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <StatBox label="Drops launched" value={`${dashboard.drops.length}`} />
-          <StatBox label="Claims" value={`${totalClaims}`} />
-          <StatBox label="Redeemed" value={`${totalRedeemed}`} />
-          <StatBox
-            label="Challenges done"
-            value={`${dashboard.challengesDone}`}
-          />
+      {/* TODAY stats */}
+      <div>
+        <h2 className="nd-label text-white/50 mb-4">TODAY</h2>
+        <div className="grid grid-cols-2 gap-y-5 gap-x-4">
+          <div>
+            <p className="nd-display text-[36px] leading-none">
+              {dashboard.dropsLeftToday}{" "}
+              <span className="text-[24px] text-white/50">of 3</span>
+            </p>
+            <p className="nd-small mt-1">drops left</p>
+          </div>
+          <div>
+            <p className="nd-display text-[36px] leading-none">{totalClaims}</p>
+            <p className="nd-small mt-1">claims</p>
+          </div>
+          <div>
+            <p className="nd-display text-[36px] leading-none">
+              {totalRedeemed}
+            </p>
+            <p className="nd-small mt-1">redeemed</p>
+          </div>
+          <div>
+            <p className="nd-display text-[36px] leading-none">
+              {dashboard.challengesDone}
+            </p>
+            <p className="nd-small mt-1">challenges done</p>
+          </div>
         </div>
       </div>
 
       {/* Action buttons */}
       <div className="flex flex-col gap-3 mt-2">
         <Link
-          href="/p/codes?tab=issue"
-          className="nd-btn nd-btn-secondary w-full"
+          href="/p/compose"
+          className={`nd-btn nd-btn-primary w-full text-base ${
+            dashboard.dropsLeftToday <= 0
+              ? "pointer-events-none opacity-40"
+              : ""
+          }`}
         >
-          <Ticket className="h-5 w-5 text-nd-nova" />
-          Issue challenge code
+          New live drop
         </Link>
         <Link
           href="/p/codes?tab=redeem"
-          className="nd-btn nd-btn-secondary w-full"
+          className="nd-btn nd-btn-secondary w-full text-base"
         >
-          <QrCode className="h-5 w-5 text-nd-nova" />
           Redeem a code
+        </Link>
+        <Link
+          href="/p/codes?tab=issue"
+          className="nd-btn nd-btn-secondary w-full text-base"
+        >
+          Issue challenge code
         </Link>
       </div>
 
       {/* Sign out */}
       <button
         onClick={handleSignOut}
-        className="mt-4 flex items-center justify-center gap-2 py-3 nd-small opacity-50 hover:opacity-80 transition-opacity"
+        className="flex items-center justify-center gap-2 py-3 nd-small opacity-50 hover:opacity-80 transition-opacity"
       >
         <LogOut className="h-4 w-4" /> Sign out
       </button>
-    </div>
-  );
-}
 
-function StatBox({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="nd-card p-4 text-center">
-      <p className="nd-numeric text-2xl">{value}</p>
-      <p className="nd-small text-[10px] mt-0.5">{label}</p>
     </div>
   );
 }

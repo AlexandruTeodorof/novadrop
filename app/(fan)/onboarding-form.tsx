@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Music, Utensils, Users, Heart } from "lucide-react";
 import { saveOnboarding } from "@/lib/server/actions";
 import type { FestivalDay, InterestTag } from "@/lib/contract";
@@ -41,7 +42,7 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
         showIds: selectedShows,
       });
       if (result.ok) {
-        router.push("/feed");
+        window.location.href = "/feed";
       }
     });
   }
@@ -51,19 +52,21 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
 
   return (
     <div className="min-h-dvh nd-nebula text-white flex flex-col">
-      {/* Header — F1 wireframe */}
-      <header className="px-4 pt-6 pb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-nd-nova text-lg">◉</span>
-          <span className="text-base font-bold tracking-tight">Novadrop</span>
-        </div>
-        <span className="text-sm font-semibold text-orange-400">Bronze</span>
+      <header className="px-4 pt-6 pb-4">
+        <Image
+          src="/brand/novadrop-logo_white-pink.svg"
+          alt="Novadrop"
+          width={140}
+          height={36}
+          priority
+          className="h-7 w-auto"
+        />
       </header>
 
       <div className="flex-1 px-4 pb-6 space-y-6 overflow-y-auto">
         {/* Interest pills */}
         <div>
-          <h2 className="nd-h2 mb-3">What are you here for?</h2>
+          <h1 className="nd-display text-[28px] mb-4">WHAT ARE YOU HERE FOR?</h1>
           <div className="flex flex-wrap gap-2">
             {INTEREST_OPTIONS.map(({ tag, label, icon: Icon }) => {
               const active = interests.includes(tag);
@@ -84,12 +87,14 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
         {/* Show picker */}
         {schedule.length > 0 && (
           <div>
-            <h2 className="nd-h2 mb-1">Pick your shows</h2>
-            {totalPicked > 0 && (
-              <p className="nd-small mb-3">
-                {totalPicked} show{totalPicked !== 1 ? "s" : ""} picked
-              </p>
-            )}
+            <div className="flex items-baseline justify-between mb-3">
+              <h2 className="nd-h2">Pick your shows</h2>
+              {totalPicked > 0 && (
+                <span className="text-sm font-medium text-nd-nova">
+                  {totalPicked} show{totalPicked !== 1 ? "s" : ""} picked
+                </span>
+              )}
+            </div>
 
             {/* Day buttons */}
             <div className="flex gap-2 mb-3 overflow-x-auto pb-1 no-scrollbar">
@@ -130,14 +135,14 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
                   <button
                     key={show.id}
                     onClick={() => toggleShow(show.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-3xl text-left min-h-[44px] transition-colors ${
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left min-h-[56px] transition-colors ${
                       checked
-                        ? "bg-nd-nova/10 border border-nd-nova/40"
+                        ? "bg-nd-nova/10 border-2 border-nd-pulsar"
                         : "bg-nd-eclipse border border-nd-meteor"
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${
                         checked
                           ? "bg-nd-nova border-nd-nova"
                           : "border-white/30"
@@ -145,7 +150,7 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
                     >
                       {checked && (
                         <svg
-                          className="w-3 h-3 text-white"
+                          className="w-3.5 h-3.5 text-white"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -160,13 +165,16 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">
+                      <div className="font-semibold truncate">
                         {show.artistName}
                       </div>
                       <div className="text-xs text-white/40">
-                        {show.stage} · {time}
+                        {show.stage}
                       </div>
                     </div>
+                    <span className="nd-numeric text-base tabular-nums shrink-0">
+                      {time}
+                    </span>
                   </button>
                 );
               })}
@@ -200,7 +208,7 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
           disabled={isPending}
           className="nd-btn nd-btn-primary w-full"
         >
-          {isPending ? "Setting up..." : "LET'S GO"}
+          {isPending ? "Setting up…" : "Let's go"}
         </button>
       </div>
 

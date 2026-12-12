@@ -1,29 +1,9 @@
-"use client";
-
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
 import Link from "next/link";
 
 export function LandingPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function joinAsFan() {
-    setIsLoading(true);
-    setError(null);
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInAnonymously();
-    if (authError) {
-      setError("Could not join. Try again.");
-      setIsLoading(false);
-      return;
-    }
-    window.location.href = "/";
-  }
-
   return (
-    <main className="min-h-dvh nd-nebula flex flex-col items-center justify-center px-6">
+    <main className="relative min-h-dvh nd-nebula flex flex-col items-center justify-center px-6">
       <div className="flex flex-col items-center gap-10 max-w-[430px] w-full">
         {/* Brand logo with tagline */}
         <Image
@@ -37,17 +17,12 @@ export function LandingPage() {
 
         {/* Main CTA */}
         <div className="flex flex-col gap-4 w-full">
-          <button
-            onClick={joinAsFan}
-            disabled={isLoading}
+          <Link
+            href="/auth/sign-up"
             className="nd-btn nd-btn-primary w-full text-base h-[52px]"
           >
-            {isLoading ? "Joining..." : "JOIN THE FESTIVAL"}
-          </button>
-
-          {error && (
-            <p className="nd-small text-nd-danger text-center">{error}</p>
-          )}
+            JOIN THE FESTIVAL
+          </Link>
 
           <p className="nd-small text-center text-white/40">
             Partner?{" "}

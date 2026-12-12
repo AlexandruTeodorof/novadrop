@@ -46,9 +46,12 @@ import {
 
 async function uid(): Promise<string | null> {
   const sb = await createClient();
-  const { data } = await sb.auth.getUser();
-  return data.user?.id ?? null;
+  const { data: { user } } = await sb.auth.getUser();
+  if (user) return user.id;
+  const { data } = await sb.auth.getClaims();
+  return (data?.claims?.sub as string) ?? null;
 }
+
 
 function mapDrop(d: Record<string, unknown>, partnerName: string): Drop {
   return {
@@ -181,7 +184,6 @@ export async function saveOnboarding(input: {
     })
     .select()
     .single();
-
   if (error || !fan) return { ok: false, error: "unknown" };
 
   return {
@@ -1110,6 +1112,120 @@ Return each line on its own line, nothing else.`,
   } catch {
     return { ok: true, data: [] };
   }
+}
+
+// ─── Venue screen (read-only, no auth) ───
+
+export interface VenueData {
+  clock: string;
+  nextShow: Show | null;
+  nextShowMinutes: number | null;
+  activeDrops: (Drop & { remaining: number })[];
+  fanCount: number;
+  recentGold: { nickname: string; perkTitle: string | null }[];
+  narratorLines: NarratorLine[];
+}
+
+export async function getVenueData(): Promise<ActionResult<VenueData>> {
+  const sb = await createClient();
+
+  const now = new Date();
+  const clock = now.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bucharest",
+  });
+
+  // Next upcoming show
+  const { data: shows } = await sb
+    .from("shows")
+    .select("*")
+    .gte("starts_at", now.toISOString())
+    .order("starts_at")
+    .limit(1);
+
+  let nextShow: Show | null = null;
+  let nextShowMinutes: number | null = null;
+  if (shows?.length) {
+    nextShow = mapShow(shows[0]);
+    nextShowMinutes = Math.round(
+      (new Date(nextShow.startsAt).getTime() - now.getTime()) / 60000,
+    );
+  }
+
+  // Active drops
+  const { data: drops } = await sb
+    .from("drops")
+    .select("*, partners(name)")
+    .gte("ends_at", now.toISOString())
+    .order("starts_at", { ascending: false });
+
+  const activeDrops = (drops ?? []).map((d) => {
+    const drop = mapDrop(
+      d as Record<string, unknown>,
+      (d as Record<string, unknown> & { partners: { name: string } }).partners
+        ?.name ?? "",
+    );
+    return { ...drop, remaining: drop.cap - drop.claimedCount };
+  });
+
+  // Total onboarded fans (proxy for "fans at the venue")
+  const { count: fanCount } = await sb
+    .from("fans")
+    .select("*", { count: "exact", head: true })
+    .eq("is_seeded", false);
+
+  // Recent Gold tier-ups (fans with >= 1000 points, most recent first)
+  const { data: goldFans } = await sb
+    .from("fans")
+    .select("nickname, points")
+    .gte("points", 1000)
+    .order("points", { ascending: false })
+    .limit(3);
+
+  const recentGold: { nickname: string; perkTitle: string | null }[] = [];
+  for (const f of goldFans ?? []) {
+    // Check if they have an active Gold perk
+    const { data: perk } = await sb
+      .from("drops")
+      .select("title")
+      .eq("min_tier", "gold")
+      .eq("type", "perk")
+      .limit(1)
+      .maybeSingle();
+    recentGold.push({
+      nickname: f.nickname || "Fan",
+      perkTitle: perk?.title ?? null,
+    });
+  }
+
+  // Narrator lines (works without auth)
+  let narratorLines: NarratorLine[] = [];
+  const { data: events } = await sb
+    .from("ai_events")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  if (events?.length) {
+    narratorLines = events.slice(0, 3).map((e) => ({
+      text: `${e.event_type === "density_spike" ? "Crowd surge" : "Event"}: ${(e.payload as Record<string, unknown>)?.zone ?? "venue"} — ${(e.payload as Record<string, unknown>)?.quests_dispatched ?? 0} quests dispatched`,
+      timestamp: e.created_at,
+    }));
+  }
+
+  return {
+    ok: true,
+    data: {
+      clock,
+      nextShow,
+      nextShowMinutes,
+      activeDrops,
+      fanCount: fanCount ?? 0,
+      recentGold,
+      narratorLines,
+    },
+  };
 }
 
 export async function composeDropTitle(
