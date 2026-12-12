@@ -11,19 +11,20 @@ import {
   ArrowLeft,
   Sparkles,
   LogOut,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { saveOnboarding, getFeed } from "@/lib/server/actions";
-import { TIER_THRESHOLDS } from "@/lib/contract";
-import type { FanProfile, InterestTag, FestivalDay } from "@/lib/contract";
+import { TIER_THRESHOLDS, FOOD_SUBCATEGORIES, hasFoodInterest } from "@/lib/contract";
+import type { FanProfile, FestivalDay, FoodSubcategory } from "@/lib/contract";
 
-const INTEREST_ICONS: Record<InterestTag, typeof Music> = {
-  music: Music,
-  food: Utensils,
-  family: Users,
-  friends: Heart,
-};
+const SIMPLE_INTERESTS = [
+  { tag: "music", label: "Music", Icon: Music },
+  { tag: "family", label: "Family", Icon: Users },
+  { tag: "friends", label: "Friends", Icon: Heart },
+];
 
 const TIER_COLORS: Record<string, string> = {
   bronze: "text-orange-400",
@@ -43,10 +44,13 @@ export function ProfileClient({ fan }: { fan: FanProfile }) {
   const [editing, setEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [nickname, setNickname] = useState(fan.nickname);
-  const [interests, setInterests] = useState<InterestTag[]>(fan.interests);
+  const [interests, setInterests] = useState<string[]>(fan.interests);
+  const [foodOpen, setFoodOpen] = useState(false);
   const [selectedShows, setSelectedShows] = useState<string[]>(fan.pickedShowIds);
   const [schedule, setSchedule] = useState<FestivalDay[]>([]);
   const [activeDay, setActiveDay] = useState("");
+
+  const hasFoodSubs = hasFoodInterest(interests);
 
   async function startEditing() {
     const feed = await getFeed();
@@ -59,9 +63,16 @@ export function ProfileClient({ fan }: { fan: FanProfile }) {
     setEditing(true);
   }
 
-  function toggleInterest(tag: InterestTag) {
+  function toggleSimple(tag: string) {
     setInterests((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  }
+
+  function toggleFoodSub(sub: FoodSubcategory) {
+    const full = `food:${sub}`;
+    setInterests((prev) =>
+      prev.includes(full) ? prev.filter((t) => t !== full) : [...prev, full],
     );
   }
 
@@ -121,20 +132,44 @@ export function ProfileClient({ fan }: { fan: FanProfile }) {
           <div>
             <label className="block nd-small mb-2">Interests</label>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(INTEREST_ICONS) as InterestTag[]).map((tag) => {
-                const Icon = INTEREST_ICONS[tag];
+              {SIMPLE_INTERESTS.map(({ tag, label, Icon }) => {
                 const active = interests.includes(tag);
                 return (
                   <button
                     key={tag}
-                    onClick={() => toggleInterest(tag)}
+                    onClick={() => toggleSimple(tag)}
                     className={`nd-chip gap-2 ${active ? "nd-chip-active" : ""}`}
                   >
                     <Icon className="w-4 h-4" />
-                    {tag.charAt(0).toUpperCase() + tag.slice(1)}
+                    {label}
                   </button>
                 );
               })}
+              <button
+                onClick={() => setFoodOpen((p) => !p)}
+                className={`nd-chip gap-2 ${hasFoodSubs ? "nd-chip-active" : ""}`}
+              >
+                <Utensils className="w-4 h-4" />
+                Food
+                {foodOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              </button>
+            </div>
+
+            <div className={`overflow-hidden transition-all duration-200 ${foodOpen ? "max-h-40 mt-2" : "max-h-0"}`}>
+              <div className="flex flex-wrap gap-2 pl-2 border-l-2 border-nd-nova/30">
+                {FOOD_SUBCATEGORIES.map(({ tag, label }) => {
+                  const active = interests.includes(`food:${tag}`);
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => toggleFoodSub(tag)}
+                      className={`nd-chip text-xs ${active ? "nd-chip-active" : ""}`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Zap, Target, Calendar, Music, Sparkles, Loader2 } from "lucide-react";
+import { Zap, Target, Calendar, Music, Sparkles, Loader2, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { getFeed, getAiCompanionSuggestion } from "@/lib/server/actions";
-import type { FanProfile, FeedData, Drop, DropCode, Challenge } from "@/lib/contract";
+import { getFeed, getAiCompanionSuggestion, getMatchedPartners } from "@/lib/server/actions";
+import type { FanProfile, FeedData, Drop, DropCode, Challenge, MatchedPartner } from "@/lib/contract";
 import { DropAlert } from "./drop-alert";
 import { ClaimedModal } from "./claimed-modal";
 import { TierUpModal } from "./tier-up-modal";
@@ -58,6 +58,7 @@ export function FeedClient({
   const [aiLoading, setAiLoading] = useState(false);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [matchedPartners, setMatchedPartners] = useState<MatchedPartner[]>([]);
 
   const refreshFeed = useCallback(async () => {
     const result = await getFeed();
@@ -107,6 +108,12 @@ export function FeedClient({
     const timer = setInterval(refreshFeed, 10000);
     return () => clearInterval(timer);
   }, [refreshFeed]);
+
+  useEffect(() => {
+    getMatchedPartners().then((r) => {
+      if (r.ok) setMatchedPartners(r.data);
+    });
+  }, []);
 
   function scrollToDeals() {
     setNewDeals(0);
@@ -227,6 +234,35 @@ export function FeedClient({
             </button>
           )}
         </div>
+
+        {/* Matched food partners */}
+        {matchedPartners.length > 0 && (
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Utensils className="w-4 h-4 text-nd-nova" />
+              <h2 className="nd-label text-xs">FOR YOU</h2>
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x no-scrollbar">
+              {matchedPartners.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/map?zone=${encodeURIComponent(p.zone)}&label=${encodeURIComponent(p.name)}`}
+                  className="shrink-0 w-[180px] snap-start nd-card p-3 active:scale-[0.97] transition-transform"
+                >
+                  <p className="text-sm font-bold text-white mb-1 truncate">{p.name}</p>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {p.foodTags.map((t) => (
+                      <span key={t} className="nd-badge text-[10px] bg-nd-nova/10 text-nd-nova border border-nd-nova/20">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="nd-small text-xs">{p.zone}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* LIVE DEALS section */}
         <section id="live-deals">

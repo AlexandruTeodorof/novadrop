@@ -3,13 +3,13 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Music, Utensils, Users, Heart } from "lucide-react";
+import { Music, Utensils, Users, Heart, ChevronDown, ChevronUp } from "lucide-react";
 import { saveOnboarding } from "@/lib/server/actions";
-import type { FestivalDay, InterestTag } from "@/lib/contract";
+import { FOOD_SUBCATEGORIES } from "@/lib/contract";
+import type { FestivalDay, InterestTag, FoodSubcategory } from "@/lib/contract";
 
-const INTEREST_OPTIONS: { tag: InterestTag; label: string; icon: typeof Music }[] = [
+const SIMPLE_INTERESTS: { tag: InterestTag; label: string; icon: typeof Music }[] = [
   { tag: "music", label: "Music", icon: Music },
-  { tag: "food", label: "Food", icon: Utensils },
   { tag: "family", label: "Family", icon: Users },
   { tag: "friends", label: "Friends", icon: Heart },
 ];
@@ -18,14 +18,26 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [nickname, setNickname] = useState("");
-  const [interests, setInterests] = useState<InterestTag[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [foodOpen, setFoodOpen] = useState(false);
   const [selectedShows, setSelectedShows] = useState<string[]>([]);
   const [activeDay, setActiveDay] = useState(schedule[0]?.date ?? "");
+
+  const hasFoodSubs = interests.some((t) => t.startsWith("food:"));
 
   function toggleInterest(tag: InterestTag) {
     setInterests((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
+  }
+
+  function toggleFoodSub(sub: FoodSubcategory) {
+    setInterests((prev) => {
+      const key = `food:${sub}`;
+      return prev.includes(key)
+        ? prev.filter((t) => t !== key)
+        : [...prev, key];
+    });
   }
 
   function toggleShow(id: string) {
@@ -68,7 +80,7 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
         <div>
           <h1 className="nd-display text-[28px] mb-4">WHAT ARE YOU HERE FOR?</h1>
           <div className="flex flex-wrap gap-2">
-            {INTEREST_OPTIONS.map(({ tag, label, icon: Icon }) => {
+            {SIMPLE_INTERESTS.map(({ tag, label, icon: Icon }) => {
               const active = interests.includes(tag);
               return (
                 <button
@@ -81,6 +93,39 @@ export function OnboardingForm({ schedule }: { schedule: FestivalDay[] }) {
                 </button>
               );
             })}
+            <button
+              onClick={() => setFoodOpen((prev) => !prev)}
+              className={`nd-chip gap-2 ${hasFoodSubs ? "nd-chip-active" : ""}`}
+            >
+              <Utensils className="w-4 h-4" />
+              Food
+              {foodOpen
+                ? <ChevronUp className="w-3.5 h-3.5" />
+                : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          {/* Food subcategories */}
+          <div
+            className={`overflow-hidden transition-all duration-200 ${
+              foodOpen ? "max-h-40 mt-3" : "max-h-0"
+            }`}
+          >
+            <p className="nd-label text-white/40 mb-2">WHAT KIND OF FOOD?</p>
+            <div className="flex flex-wrap gap-2">
+              {FOOD_SUBCATEGORIES.map(({ tag, label }) => {
+                const active = interests.includes(`food:${tag}`);
+                return (
+                  <button
+                    key={tag}
+                    onClick={() => toggleFoodSub(tag)}
+                    className={`nd-chip ${active ? "nd-chip-active" : ""}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

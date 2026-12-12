@@ -66,10 +66,39 @@ export type AiProvider = "anthropic" | "openai" | "google";
 
 export type InterestTag = "music" | "food" | "family" | "friends";
 
+export type FoodSubcategory = "pizza" | "burgers" | "traditional" | "vegan" | "street-food" | "sweets" | "drinks";
+
+export const FOOD_SUBCATEGORIES: { tag: FoodSubcategory; label: string }[] = [
+  { tag: "pizza", label: "Pizza" },
+  { tag: "burgers", label: "Burgers" },
+  { tag: "traditional", label: "Traditional" },
+  { tag: "vegan", label: "Vegan" },
+  { tag: "street-food", label: "Street Food" },
+  { tag: "sweets", label: "Sweets" },
+  { tag: "drinks", label: "Drinks" },
+];
+
+export function fanFoodTags(interests: string[]): FoodSubcategory[] {
+  return interests
+    .filter((t) => t.startsWith("food:"))
+    .map((t) => t.slice(5) as FoodSubcategory);
+}
+
+export function hasFoodInterest(interests: string[]): boolean {
+  return interests.some((t) => t.startsWith("food:") || t === "food");
+}
+
+export interface MatchedPartner {
+  id: string;
+  name: string;
+  zone: string;
+  foodTags: FoodSubcategory[];
+}
+
 export interface FanProfile {
   id: string;
   nickname: string;
-  interests: InterestTag[];
+  interests: string[];
   points: number;
   tier: TierName;
   pickedShowIds: string[];

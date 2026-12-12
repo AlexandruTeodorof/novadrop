@@ -70,14 +70,14 @@ async function createDemoUser(email: string): Promise<string> {
 // ── Seed data ────────────────────────────────────────────
 
 const PARTNERS = [
-  { name: "Forno Artisan Pizza", zone: "Food Court", lat: 44.4268, lng: 26.1025 },
-  { name: "Beatbox Smoothies", zone: "Food Court", lat: 44.427, lng: 26.1027 },
-  { name: "Dance Dome", zone: "Dance Zone", lat: 44.428, lng: 26.104 },
-  { name: "Zoobop Arcade", zone: "Games Zone", lat: 44.4275, lng: 26.1055 },
-  { name: "Vinyl Spin Records", zone: "Music Alley", lat: 44.4265, lng: 26.106 },
-  { name: "Glow Craft Studio", zone: "Art Corner", lat: 44.426, lng: 26.1045 },
-  { name: "Chill Hammocks", zone: "Chill Zone", lat: 44.4255, lng: 26.103 },
-  { name: "Main Stage Bar", zone: "Main Stage", lat: 44.429, lng: 26.1035 },
+  { name: "Forno Artisan Pizza", zone: "Food Court", lat: 44.4268, lng: 26.1025, foodTags: ["pizza"] },
+  { name: "Beatbox Smoothies", zone: "Food Court", lat: 44.427, lng: 26.1027, foodTags: ["drinks"] },
+  { name: "Dance Dome", zone: "Dance Zone", lat: 44.428, lng: 26.104, foodTags: [] },
+  { name: "Zoobop Arcade", zone: "Games Zone", lat: 44.4275, lng: 26.1055, foodTags: [] },
+  { name: "Vinyl Spin Records", zone: "Music Alley", lat: 44.4265, lng: 26.106, foodTags: [] },
+  { name: "Glow Craft Studio", zone: "Art Corner", lat: 44.426, lng: 26.1045, foodTags: [] },
+  { name: "Chill Hammocks", zone: "Chill Zone", lat: 44.4255, lng: 26.103, foodTags: ["drinks", "sweets"] },
+  { name: "Main Stage Bar", zone: "Main Stage", lat: 44.429, lng: 26.1035, foodTags: ["drinks", "street-food"] },
 ] as const;
 
 const ZONE_LANDMARKS = [
@@ -116,11 +116,11 @@ const SHOWS = [
 ];
 
 const FANS = [
-  { nickname: "Ana", points: 850, interests: ["music", "food"], is_seeded: true },
+  { nickname: "Ana", points: 850, interests: ["music", "food:pizza", "food:traditional"], is_seeded: true },
   { nickname: "Bogdan", points: 200, interests: ["music", "friends"], is_seeded: true },
-  { nickname: "Clara", points: 500, interests: ["food", "family"], is_seeded: true },
+  { nickname: "Clara", points: 500, interests: ["food:vegan", "food:sweets", "family"], is_seeded: true },
   { nickname: "Dan", points: 50, interests: ["friends", "music"], is_seeded: true },
-  { nickname: "Elena", points: 300, interests: ["music", "food"], is_seeded: true },
+  { nickname: "Elena", points: 300, interests: ["music", "food:street-food", "food:drinks"], is_seeded: true },
 ];
 
 const CHALLENGES = [
@@ -168,7 +168,7 @@ async function seed() {
     const uid = await createDemoUser(`${p.name.toLowerCase().replace(/\s+/g, "-")}@demo.novadrop.local`);
     const { data, error } = await sb
       .from("partners")
-      .insert({ auth_user_id: uid, name: p.name, zone: p.zone, lat: p.lat, lng: p.lng })
+      .insert({ auth_user_id: uid, name: p.name, zone: p.zone, lat: p.lat, lng: p.lng, food_tags: p.foodTags })
       .select()
       .single();
     if (error) throw new Error(`partners insert: ${error.message}`);

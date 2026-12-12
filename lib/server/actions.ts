@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { tierOf } from "@/lib/contract";
+import { tierOf, fanFoodTags, hasFoodInterest } from "@/lib/contract";
 import type {
   ActionResult,
   FanProfile,
@@ -20,6 +20,8 @@ import type {
   ZoneDensity,
   AiSettings,
   NarratorLine,
+  MatchedPartner,
+  FoodSubcategory,
   ClaimDropReason,
   GiveUpReason,
   RedeemChallengeCodeReason,
@@ -170,7 +172,7 @@ export async function getMyProfile(): Promise<
 
 export async function saveOnboarding(input: {
   nickname: string;
-  interests: InterestTag[];
+  interests: string[];
   showIds: string[];
 }): Promise<ActionResult<FanProfile>> {
   const sb = await createClient();
@@ -369,8 +371,13 @@ export async function isEligible(
   if (drop.min_tier === "silver" && fanTier === "bronze")
     return { ok: true, data: false };
 
-  if (drop.target_tag && !fan.interests.includes(drop.target_tag))
+  const fanInterests = Array.isArray(fan.interests) ? (fan.interests as string[]) : [];
+  if (drop.target_tag === "food") {
+    if (!hasFoodInterest(fanInterests))
+      return { ok: true, data: false };
+  } else if (drop.target_tag && !fanInterests.includes(drop.target_tag)) {
     return { ok: true, data: false };
+  }
 
   return { ok: true, data: true };
 }
@@ -1326,12 +1333,18 @@ export async function getAiCompanionSuggestion(): Promise<ActionResult<string>> 
     .limit(3);
 
   const interests = Array.isArray(fan.interests) ? (fan.interests as string[]).join(", ") : "general";
+  const foodPrefs = Array.isArray(fan.interests) ? fanFoodTags(fan.interests as string[]) : [];
+
+  const { data: foodPartners } = foodPrefs.length > 0
+    ? await sb.from("partners").select("name, food_tags").overlaps("food_tags", foodPrefs)
+    : { data: [] as { name: string; food_tags: string[] }[] };
+  const matchedVendors = (foodPartners ?? []).map((p) => `${p.name} (${(p.food_tags ?? []).join(", ")})`).join("; ");
 
   try {
     const { text } = await generateText({
       model,
       system: SYSTEM_PROMPTS.fanCompanion,
-      prompt: `Fan: ${fan.nickname ?? "Fan"} (${fan.tier} tier, ${fan.points} pts, interests: ${interests})
+      prompt: `Fan: ${fan.nickname ?? "Fan"} (${fan.tier} tier, ${fan.points} pts, interests: ${interests})${foodPrefs.length > 0 ? `\nFood preferences: ${foodPrefs.join(", ")}` : ""}${matchedVendors ? `\nMatching food vendors: ${matchedVendors}` : ""}
 Active deals: ${JSON.stringify(drops ?? [])}
 Available challenges: ${JSON.stringify(challenges ?? [])}
 Upcoming shows: ${JSON.stringify(shows ?? [])}
@@ -1342,4 +1355,36 @@ Current time: ${new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Bucha
     console.error("AI companion error:", e);
     return { ok: true, data: "Hmm, I couldn't think of anything right now. Try again in a moment!" };
   }
+}
+
+export async function getMatchedPartners(): Promise<ActionResult<MatchedPartner[]>> {
+  const sb = await createClient();
+  const userId = await uid();
+  if (!userId) return { ok: false, error: "unknown" };
+
+  const { data: fan } = await sb
+    .from("fans")
+    .select("interests")
+    .eq("id", userId)
+    .single();
+  if (!fan) return { ok: true, data: [] };
+
+  const fanInts = Array.isArray(fan.interests) ? (fan.interests as string[]) : [];
+  const foodTags = fanFoodTags(fanInts);
+  if (foodTags.length === 0) return { ok: true, data: [] };
+
+  const { data: partners } = await sb
+    .from("partners")
+    .select("id, name, zone, food_tags")
+    .overlaps("food_tags", foodTags);
+
+  return {
+    ok: true,
+    data: (partners ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      zone: p.zone,
+      foodTags: (p.food_tags ?? []) as FoodSubcategory[],
+    })),
+  };
 }

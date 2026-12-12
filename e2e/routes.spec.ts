@@ -37,6 +37,11 @@ test.describe("Public routes load", () => {
     await page.goto("/onboarding");
     await expect(page).toHaveTitle(/Novadrop/i);
   });
+
+  test("onboarding page returns no server error", async ({ page }) => {
+    const response = await page.goto("/onboarding");
+    expect(response?.status()).toBeLessThan(500);
+  });
 });
 
 test.describe("Auth pages structure", () => {
