@@ -64,12 +64,16 @@ export function MapClient() {
         mv.cameraOrbit = `${theta}deg 60deg ${Math.max(85, z.size * 3)}m`;
       } else {
         mv.cameraTarget = metres(hotspots.center);
-        const portrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
-        mv.cameraOrbit = `${theta}deg 48deg ${portrait ? 900 : 470}m`;
+        // tall phone screens: look from higher up and only step back as far as the width needs
+        const tall = mv.clientHeight / mv.clientWidth || 1;
+        mv.cameraOrbit = `${theta}deg ${tall > 1.2 ? 30 : 48}deg ${Math.round(Math.max(470, 300 * tall))}m`;
       }
 
-      for (const m of mv.model?.materials ?? []) {
-        const on = !id || m.name === "Z_" + id || m.name.startsWith("Z_" + id + "_");
+      // dim the other zones only when the model keeps one material per zone;
+      // a merged single material would darken the whole map, the selection included
+      const materials = mv.model?.materials ?? [];
+      for (const m of materials) {
+        const on = !id || materials.length === 1 || m.name === "Z_" + id || m.name.startsWith("Z_" + id + "_");
         m.pbrMetallicRoughness.setBaseColorFactor(on ? [1, 1, 1, 1] : [0.5, 0.48, 0.58, 1]);
       }
     },
@@ -247,12 +251,21 @@ export function MapClient() {
           color: #fff;
           border-radius: 999px;
           padding: 6px 11px;
-          font: 700 11px/1 system-ui, sans-serif;
+          font-family: inherit;
+          font-weight: 700;
+          font-size: 11px;
+          line-height: 1;
           text-transform: uppercase;
           white-space: nowrap;
           cursor: pointer;
           transform: translateY(-14px);
           transition: background 0.2s, opacity 0.2s;
+        }
+        @media (max-width: 500px) {
+          .pin-3d {
+            padding: 4px 7px;
+            font-size: 9px;
+          }
         }
         .pin-3d:not([data-visible]) {
           opacity: 0;
