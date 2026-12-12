@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Component, type ReactNode } from "react";
 import { Camera, X } from "lucide-react";
+
+class ScannerErrorBoundary extends Component<{ children: ReactNode; onError: () => void }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() {
+    if (this.state.hasError) return <p className="text-sm text-nd-danger text-center py-8">Scanner error — enter code manually</p>;
+    return this.props.children;
+  }
+}
 
 export function QRScanButton({ onScan }: { onScan: (code: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -16,13 +26,15 @@ export function QRScanButton({ onScan }: { onScan: (code: string) => void }) {
         Scan QR Code
       </button>
       {open && (
-        <QRScannerModal
-          onScan={(code) => {
-            setOpen(false);
-            onScan(code);
-          }}
-          onClose={() => setOpen(false)}
-        />
+        <ScannerErrorBoundary onError={() => setOpen(false)}>
+          <QRScannerModal
+            onScan={(code) => {
+              setOpen(false);
+              onScan(code);
+            }}
+            onClose={() => setOpen(false)}
+          />
+        </ScannerErrorBoundary>
       )}
     </>
   );
@@ -45,19 +57,19 @@ function QRScannerModal({
     let mounted = true;
 
     (async () => {
-      const { Html5Qrcode } = await import("html5-qrcode");
-      if (!mounted || !scannerRef.current) return;
-
-      const scannerId = "qr-reader-" + Date.now();
-      scannerRef.current.id = scannerId;
-
-      const scanner = new Html5Qrcode(scannerId);
-      scannerInstanceRef.current = scanner;
-
       try {
+        const { Html5Qrcode } = await import("html5-qrcode");
+        if (!mounted || !scannerRef.current) return;
+
+        const scannerId = "qr-reader-" + Date.now();
+        scannerRef.current.id = scannerId;
+
+        const scanner = new Html5Qrcode(scannerId);
+        scannerInstanceRef.current = scanner;
+
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 15, qrbox: undefined },
+          { fps: 10, qrbox: 250 },
           (decoded) => {
             const text = decoded.trim().toUpperCase();
             const match = text.match(/[A-Z0-9]{3}-[A-Z0-9]{3}/);
