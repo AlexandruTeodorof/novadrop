@@ -42,4 +42,9 @@ test.describe("Navigation", () => {
     const response = await page.goto("/p");
     expect(response?.status()).toBeLessThan(500);
   });
+
+  test("map page loads (may redirect to login)", async ({ page }) => {
+    const response = await page.goto("/map");
+    expect(response?.status()).toBeLessThan(500);
+  });
 });
