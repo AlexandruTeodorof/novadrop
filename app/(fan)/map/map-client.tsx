@@ -79,12 +79,13 @@ export function MapClient() {
         mv.cameraOrbit = `${theta}deg ${tall > 1.2 ? 30 : 48}deg ${Math.round(Math.max(470, 300 * tall))}m`;
       }
 
-      // dim the other zones only when the model keeps one material per zone;
-      // a merged single material would darken the whole map, the selection included
+      // dim the other zones (venue.glb keeps one Z_<zone> material per zone; if a re-compression
+      // merges them into one, skip dimming instead of darkening the whole map).
+      // The factor is linear: 0.3 reads as roughly 60% brightness, with a cool dusk tint.
       const materials = mv.model?.materials ?? [];
       for (const m of materials) {
         const on = !id || materials.length === 1 || m.name === "Z_" + id || m.name.startsWith("Z_" + id + "_");
-        m.pbrMetallicRoughness.setBaseColorFactor(on ? [1, 1, 1, 1] : [0.5, 0.48, 0.58, 1]);
+        m.pbrMetallicRoughness.setBaseColorFactor(on ? [1, 1, 1, 1] : [0.3, 0.28, 0.38, 1]);
       }
     },
     [hotspots, theta],
