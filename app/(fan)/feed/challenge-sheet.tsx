@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Target, Clock, Star, Loader2, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Target, Clock, Star, Loader2, CheckCircle2, Navigation } from "lucide-react";
 import type { Challenge } from "@/lib/contract";
 
 export function ChallengeSheet({
@@ -11,6 +12,7 @@ export function ChallengeSheet({
   challenge: Challenge;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [state, setState] = useState<"ready" | "active" | "done">("ready");
   const [elapsed, setElapsed] = useState(0);
 
@@ -63,16 +65,27 @@ export function ChallengeSheet({
         </div>
 
         {state === "ready" && (
-          <div className="flex gap-3">
-            <button
-              onClick={() => setState("active")}
-              className="nd-btn nd-btn-primary flex-1 bg-nd-gold hover:bg-nd-gold/90 border-nd-gold"
-            >
-              START CHALLENGE
-            </button>
-            <button onClick={onClose} className="nd-btn nd-btn-ghost px-6">
-              Later
-            </button>
+          <div className="space-y-3">
+            {challenge.zone && (
+              <button
+                onClick={() => router.push(`/map?zone=${challenge.zone}&label=${encodeURIComponent(challenge.partnerName)}`)}
+                className="nd-btn w-full flex items-center justify-center gap-2 bg-white/8 border border-white/15 text-white/80 hover:bg-white/12"
+              >
+                <Navigation className="w-4 h-4" />
+                Navigate to {challenge.partnerName}
+              </button>
+            )}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setState("active")}
+                className="nd-btn nd-btn-primary flex-1 bg-nd-gold hover:bg-nd-gold/90 border-nd-gold"
+              >
+                START CHALLENGE
+              </button>
+              <button onClick={onClose} className="nd-btn nd-btn-ghost px-6">
+                Later
+              </button>
+            </div>
           </div>
         )}
 
@@ -92,9 +105,19 @@ export function ChallengeSheet({
                 />
               </div>
             </div>
-            <p className="text-xs text-white/40 text-center">
-              Go to {challenge.partnerName} and ask the staff to scan your code when done
-            </p>
+            {challenge.zone ? (
+              <button
+                onClick={() => router.push(`/map?zone=${challenge.zone}&label=${encodeURIComponent(challenge.partnerName)}`)}
+                className="w-full flex items-center justify-center gap-2 text-xs text-nd-nova hover:text-nd-nova/80 transition-colors py-2"
+              >
+                <Navigation className="w-3 h-3" />
+                Navigate to {challenge.partnerName}
+              </button>
+            ) : (
+              <p className="text-xs text-white/40 text-center">
+                Go to {challenge.partnerName} and ask the staff to scan your code when done
+              </p>
+            )}
             <button
               onClick={() => setState("done")}
               className="nd-btn nd-btn-primary w-full bg-nd-gold hover:bg-nd-gold/90 border-nd-gold flex items-center justify-center gap-2"

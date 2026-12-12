@@ -53,11 +53,12 @@ async function uid(): Promise<string | null> {
 }
 
 
-function mapDrop(d: Record<string, unknown>, partnerName: string): Drop {
+function mapDrop(d: Record<string, unknown>, partnerName: string, zone: string): Drop {
   return {
     id: d.id as string,
     partnerId: d.partner_id as string,
     partnerName,
+    zone,
     type: d.type as "deal" | "perk",
     title: d.title as string,
     cap: d.cap as number,
@@ -73,11 +74,13 @@ function mapDrop(d: Record<string, unknown>, partnerName: string): Drop {
 function mapChallenge(
   c: Record<string, unknown>,
   partnerName: string,
+  zone: string,
 ): Challenge {
   return {
     id: c.id as string,
     partnerId: c.partner_id as string,
     partnerName,
+    zone,
     title: c.title as string,
     description: c.description as string,
     tags: c.tags as InterestTag[],
@@ -254,30 +257,24 @@ export async function getFeed(): Promise<ActionResult<FeedData>> {
   // Active drops (not expired, not sold out)
   const { data: drops } = await sb
     .from("drops")
-    .select("*, partners(name)")
+    .select("*, partners(name, zone)")
     .gte("ends_at", new Date().toISOString())
     .order("starts_at", { ascending: false });
 
-  const activeDrops: Drop[] = (drops ?? []).map((d) =>
-    mapDrop(
-      d as Record<string, unknown>,
-      (d as Record<string, unknown> & { partners: { name: string } }).partners
-        ?.name ?? "",
-    ),
-  );
+  const activeDrops: Drop[] = (drops ?? []).map((d) => {
+    const p = (d as Record<string, unknown> & { partners: { name: string; zone: string } }).partners;
+    return mapDrop(d as Record<string, unknown>, p?.name ?? "", p?.zone ?? "");
+  });
 
   // Challenges
   const { data: challenges } = await sb
     .from("challenges")
-    .select("*, partners(name)");
+    .select("*, partners(name, zone)");
 
-  const allChallenges: Challenge[] = (challenges ?? []).map((c) =>
-    mapChallenge(
-      c as Record<string, unknown>,
-      (c as Record<string, unknown> & { partners: { name: string } }).partners
-        ?.name ?? "",
-    ),
-  );
+  const allChallenges: Challenge[] = (challenges ?? []).map((c) => {
+    const p = (c as Record<string, unknown> & { partners: { name: string; zone: string } }).partners;
+    return mapChallenge(c as Record<string, unknown>, p?.name ?? "", p?.zone ?? "");
+  });
 
   // Active quest
   let activeQuest: Quest | null = null;
@@ -384,7 +381,7 @@ export async function claimDrop(
   // Fetch the drop info for the DropCode shape
   const { data: drop } = await sb
     .from("drops")
-    .select("*, partners(name)")
+    .select("*, partners(name, zone)")
     .eq("id", c.drop_id)
     .single();
 
@@ -397,8 +394,10 @@ export async function claimDrop(
       drop: drop
         ? mapDrop(
             drop as Record<string, unknown>,
-            (drop as Record<string, unknown> & { partners: { name: string } })
+            (drop as Record<string, unknown> & { partners: { name: string; zone: string } })
               .partners?.name ?? "",
+            (drop as Record<string, unknown> & { partners: { name: string; zone: string } })
+              .partners?.zone ?? "",
           )
         : ({} as Drop),
       fanId: c.fan_id as string,
@@ -467,20 +466,20 @@ export async function getMyCodes(): Promise<
   // Drop codes
   const { data: rawDropCodes } = await sb
     .from("codes")
-    .select("*, drops(*, partners(name))")
+    .select("*, drops(*, partners(name, zone))")
     .eq("fan_id", userId)
     .not("drop_id", "is", null)
     .order("issued_at", { ascending: false });
 
   const dropCodes: DropCode[] = (rawDropCodes ?? []).map((c) => {
     const d = (c as Record<string, unknown>).drops as Record<string, unknown> & {
-      partners: { name: string };
+      partners: { name: string; zone: string };
     };
     return {
       id: c.id,
       code: c.code,
       dropId: c.drop_id!,
-      drop: d ? mapDrop(d as Record<string, unknown>, d.partners?.name ?? "") : ({} as Drop),
+      drop: d ? mapDrop(d as Record<string, unknown>, d.partners?.name ?? "", d.partners?.zone ?? "") : ({} as Drop),
       fanId: c.fan_id!,
       issuedAt: c.issued_at,
       expiresAt: c.expires_at,
@@ -491,7 +490,7 @@ export async function getMyCodes(): Promise<
   // Challenge codes
   const { data: rawChallengeCodes } = await sb
     .from("codes")
-    .select("*, challenges(*, partners(name))")
+    .select("*, challenges(*, partners(name, zone))")
     .eq("fan_id", userId)
     .not("challenge_id", "is", null)
     .order("issued_at", { ascending: false });
@@ -502,14 +501,14 @@ export async function getMyCodes(): Promise<
         string,
         unknown
       > & {
-        partners: { name: string };
+        partners: { name: string; zone: string };
       };
       return {
         id: c.id,
         code: c.code,
         challengeId: c.challenge_id!,
         challenge: ch
-          ? mapChallenge(ch as Record<string, unknown>, ch.partners?.name ?? "")
+          ? mapChallenge(ch as Record<string, unknown>, ch.partners?.name ?? "", ch.partners?.zone ?? "")
           : ({} as Challenge),
         fanId: c.fan_id,
         issuedAt: c.issued_at,
@@ -554,7 +553,7 @@ export async function getPartnerDashboard(): Promise<
         .eq("drop_id", d.id)
         .not("used_at", "is", null);
       return {
-        ...mapDrop(d as Record<string, unknown>, partner.name),
+        ...mapDrop(d as Record<string, unknown>, partner.name, partner.zone),
         redeemedCount: count ?? 0,
       };
     }),
@@ -643,11 +642,11 @@ export async function launchDrop(input: {
   const d = r.data!;
   const { data: partner } = await sb
     .from("partners")
-    .select("name")
+    .select("name, zone")
     .eq("id", d.partner_id)
     .single();
 
-  return { ok: true, data: mapDrop(d, partner?.name ?? "") };
+  return { ok: true, data: mapDrop(d, partner?.name ?? "", partner?.zone ?? "") };
 }
 
 export async function issueChallengeCode(
@@ -666,12 +665,12 @@ export async function issueChallengeCode(
   const c = r.data!;
   const { data: challenge } = await sb
     .from("challenges")
-    .select("*, partners(name)")
+    .select("*, partners(name, zone)")
     .eq("id", c.challenge_id)
     .single();
 
   const ch = challenge as Record<string, unknown> & {
-    partners: { name: string };
+    partners: { name: string; zone: string };
   };
 
   return {
@@ -681,7 +680,7 @@ export async function issueChallengeCode(
       code: c.code as string,
       challengeId: c.challenge_id as string,
       challenge: ch
-        ? mapChallenge(ch as Record<string, unknown>, ch.partners?.name ?? "")
+        ? mapChallenge(ch as Record<string, unknown>, ch.partners?.name ?? "", ch.partners?.zone ?? "")
         : ({} as Challenge),
       fanId: (c.fan_id as string) ?? null,
       issuedAt: c.issued_at as string,
@@ -713,14 +712,14 @@ export async function redeemDropCode(
   const d = r.data!.drop;
   const { data: partner } = await sb
     .from("partners")
-    .select("name")
+    .select("name, zone")
     .eq("id", d.partner_id)
     .single();
 
   return {
     ok: true,
     data: {
-      drop: mapDrop(d, partner?.name ?? ""),
+      drop: mapDrop(d, partner?.name ?? "", partner?.zone ?? ""),
       fanNickname: r.data!.fanNickname,
     },
   };
@@ -1177,15 +1176,16 @@ export async function getVenueData(): Promise<ActionResult<VenueData>> {
   // Active drops
   const { data: drops } = await sb
     .from("drops")
-    .select("*, partners(name)")
+    .select("*, partners(name, zone)")
     .gte("ends_at", now.toISOString())
     .order("starts_at", { ascending: false });
 
   const activeDrops = (drops ?? []).map((d) => {
+    const p = (d as Record<string, unknown> & { partners: { name: string; zone: string } }).partners;
     const drop = mapDrop(
       d as Record<string, unknown>,
-      (d as Record<string, unknown> & { partners: { name: string } }).partners
-        ?.name ?? "",
+      p?.name ?? "",
+      p?.zone ?? "",
     );
     return { ...drop, remaining: drop.cap - drop.claimedCount };
   });

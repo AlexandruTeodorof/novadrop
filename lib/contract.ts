@@ -102,6 +102,7 @@ export interface Challenge {
   id: string;
   partnerId: string;
   partnerName: string;
+  zone: string;
   title: string;
   description: string;
   tags: InterestTag[];
@@ -116,6 +117,7 @@ export interface Drop {
   id: string;
   partnerId: string;
   partnerName: string;
+  zone: string;
   type: "deal" | "perk";
   title: string;
   cap: number;

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Navigation } from "lucide-react";
 import { giveUpDeal } from "@/lib/server/actions";
 import type { DropCode } from "@/lib/contract";
 
@@ -12,6 +13,7 @@ export function ClaimedModal({
   code: DropCode;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -61,6 +63,16 @@ export function ClaimedModal({
               valid until {validUntil}
             </p>
           </div>
+        )}
+
+        {!code.usedAt && code.drop.zone && (
+          <button
+            onClick={() => router.push(`/map?zone=${code.drop.zone}&label=${encodeURIComponent(code.drop.partnerName)}`)}
+            className="nd-btn nd-btn-primary w-full flex items-center justify-center gap-2 mb-3"
+          >
+            <Navigation className="w-4 h-4" />
+            Navigate to {code.drop.partnerName}
+          </button>
         )}
 
         {/* Give up my spot — F4b */}

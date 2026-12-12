@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Script from "next/script";
-import { MapPin, Layers, Loader2, RotateCcw } from "lucide-react";
+import { MapPin, Layers, Loader2, RotateCcw, Navigation, X } from "lucide-react";
 
 interface ZoneMeta {
   pos: [number, number, number];
@@ -28,7 +29,11 @@ const ZONE_INFO: Record<string, [string, string]> = {
 
 const metres = (v: number[]) => v.map((n) => n + "m").join(" ");
 
+const USER_ZONE = "gate";
+
 export function MapClient() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [view, setView] = useState<"3d" | "plan">("3d");
   const [selected, setSelected] = useState<string | null>(null);
   const [modelReady, setModelReady] = useState(false);
@@ -36,6 +41,11 @@ export function MapClient() {
   const [hotspots, setHotspots] = useState<HotspotsData | null>(null);
   const [loadProgress, setLoadProgress] = useState(0);
   const mvRef = useRef<HTMLElement | null>(null);
+
+  const navZone = searchParams.get("zone");
+  const navLabel = searchParams.get("label");
+  const [navTarget, setNavTarget] = useState<{ zone: string; label: string } | null>(null);
+  const navHandled = useRef(false);
 
   useEffect(() => {
     fetch("/map/hotspots.json")
@@ -100,8 +110,14 @@ export function MapClient() {
 
   useEffect(() => {
     if (!modelReady || !hotspots) return;
-    selectZone(null);
-  }, [modelReady, hotspots, selectZone]);
+    if (navZone && hotspots.zones[navZone] && !navHandled.current) {
+      navHandled.current = true;
+      setNavTarget({ zone: navZone, label: navLabel || ZONE_INFO[navZone]?.[0] || navZone });
+      selectZone(navZone);
+    } else {
+      selectZone(null);
+    }
+  }, [modelReady, hotspots, selectZone, navZone, navLabel]);
 
   return (
     <div className="flex flex-col h-[calc(100dvh-72px)] bg-[#050510]">
@@ -213,6 +229,19 @@ export function MapClient() {
                         </button>
                       );
                     })}
+                  {hotspots?.zones[USER_ZONE] && (
+                    <div
+                      className="user-dot"
+                      slot="hotspot-user"
+                      data-position={metres([
+                        hotspots.zones[USER_ZONE].pos[0],
+                        hotspots.zones[USER_ZONE].pos[1] + 15,
+                        hotspots.zones[USER_ZONE].pos[2],
+                      ])}
+                      data-normal="0m 1m 0m"
+                      data-visibility-attribute="visible"
+                    />
+                  )}
                 {/* @ts-expect-error closing web component */}
                 </model-viewer>
               </div>
@@ -231,7 +260,40 @@ export function MapClient() {
         )}
       </div>
 
-      {selected && ZONE_INFO[selected] ? (
+      {navTarget ? (
+        <div className="mx-3 mb-2 p-3 rounded-xl bg-gradient-to-r from-nd-nova/20 to-nd-eclipse border border-nd-nova/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Navigation className="w-4 h-4 text-nd-nova" />
+              <div>
+                <p className="text-xs text-white/50">Navigate to</p>
+                <p className="text-sm font-bold text-white">{navTarget.label}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setNavTarget(null);
+                selectZone(null);
+                router.replace("/map", { scroll: false });
+              }}
+              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4 text-white/60" />
+            </button>
+          </div>
+          <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-1">
+              <div className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] animate-pulse" />
+              <span className="text-[11px] text-white/40">You</span>
+            </div>
+            <div className="flex-1 border-t border-dashed border-white/20 mx-1" />
+            <div className="flex items-center gap-1">
+              <MapPin className="w-3 h-3 text-nd-nova" />
+              <span className="text-[11px] text-white/40">{ZONE_INFO[navTarget.zone]?.[0] ?? navTarget.zone}</span>
+            </div>
+          </div>
+        </div>
+      ) : selected && ZONE_INFO[selected] ? (
         <div className="mx-3 mb-2 p-3 rounded-xl bg-nd-meteor border border-nd-nova/20">
           <p className="text-sm font-bold text-nd-nova uppercase tracking-wide">
             {ZONE_INFO[selected][0]}
@@ -274,6 +336,24 @@ export function MapClient() {
         .pin-3d-active {
           background: #FF5CA8;
           border-color: #fff;
+        }
+        .user-dot {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #4ADE80;
+          border: 3px solid #fff;
+          box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+          animation: user-pulse 2s ease-in-out infinite;
+          pointer-events: none;
+          transform: translateY(-8px);
+        }
+        .user-dot:not([data-visible]) {
+          opacity: 0;
+        }
+        @keyframes user-pulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+          50% { box-shadow: 0 0 0 12px rgba(74, 222, 128, 0); }
         }
       `}</style>
     </div>
