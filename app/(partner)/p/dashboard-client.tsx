@@ -94,11 +94,11 @@ export function DashboardClient({
       {/* Header */}
       <div className="flex items-center gap-3">
         <Image
-          src="/brand/novadrop-logo_white-pink.svg"
+          src="/brand/novadrop-symbol_gradient.png"
           alt=""
-          width={24}
-          height={24}
-          className="h-6 w-6 shrink-0"
+          width={28}
+          height={28}
+          className="h-7 w-7 shrink-0"
         />
         <h1 className="nd-h1 text-xl truncate flex-1 min-w-0">{partnerName}</h1>
         <span className="nd-small font-semibold text-white/60 shrink-0">Partner</span>
