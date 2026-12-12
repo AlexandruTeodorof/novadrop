@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Zap, Target } from "lucide-react";
+import { Zap, Target, Calendar, Music } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -277,6 +277,49 @@ export function FeedClient({
             {laterShow.artistName} · {laterShow.stage},{" "}
             {formatTime(laterShow.startsAt)}
           </p>
+        )}
+
+        {/* TODAY'S SCHEDULE */}
+        {feed.schedule.length > 0 && (
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <Calendar className="w-4 h-4 text-nd-ice" />
+              <h2 className="nd-label">TODAY&apos;S SCHEDULE</h2>
+            </div>
+            {feed.schedule.map((day) => (
+              <div key={day.date} className="space-y-2">
+                {day.shows
+                  .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+                  .map((show) => {
+                    const isPast = new Date(show.startsAt).getTime() + 90 * 60_000 < Date.now();
+                    const isNext = feed.nextShow?.id === show.id;
+                    return (
+                      <div
+                        key={show.id}
+                        className={`flex items-center gap-3 p-3 rounded-lg ${
+                          isNext
+                            ? "bg-nd-nova/10 border border-nd-nova/30"
+                            : isPast
+                              ? "opacity-40"
+                              : "bg-nd-meteor/50"
+                        }`}
+                      >
+                        <Music className={`w-4 h-4 shrink-0 ${isNext ? "text-nd-nova" : "text-white/40"}`} />
+                        <div className="flex-1 min-w-0">
+                          <span className={`text-sm font-semibold ${isNext ? "text-nd-nova" : "text-white"}`}>
+                            {show.artistName}
+                          </span>
+                          <span className="nd-small text-white/40 ml-2">{show.stage}</span>
+                        </div>
+                        <span className={`nd-numeric text-sm shrink-0 ${isNext ? "text-nd-nova" : "text-white/50"}`}>
+                          {formatTime(show.startsAt)}
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            ))}
+          </section>
         )}
 
         {/* Enter code / My codes row */}
