@@ -92,16 +92,18 @@ export function DashboardClient({
   return (
     <div className="flex flex-col gap-6 pt-6 pb-4">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Image
-          src="/brand/novadrop-symbol_gradient.png"
-          alt=""
-          width={28}
-          height={28}
-          className="h-7 w-7 shrink-0"
-        />
-        <h1 className="nd-h1 text-xl truncate flex-1 min-w-0">{partnerName}</h1>
-        <span className="nd-small font-semibold text-white/60 shrink-0">Partner</span>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/brand/novadrop-symbol_gradient.png"
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7 shrink-0"
+          />
+          <h1 className="nd-h1 text-xl">{partnerName}</h1>
+        </div>
+        <span className="nd-small font-semibold text-white/60">Partner</span>
       </div>
 
       {/* Live drops */}
