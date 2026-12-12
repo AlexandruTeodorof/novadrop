@@ -28,7 +28,7 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      router.push("/p");
+      router.push("/");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -41,7 +41,9 @@ export function LoginForm({
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <span className="text-nd-nova text-2xl">&curren;</span>
+          <div className="w-8 h-8 rounded-lg nd-gradient-nova flex items-center justify-center">
+            <span className="text-white text-sm font-black">N</span>
+          </div>
           <span className="nd-h1 text-white">Novadrop</span>
         </div>
         <p className="nd-small">Partner sign-in</p>

@@ -3,58 +3,67 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Sparkles } from "lucide-react";
 import Link from "next/link";
 
 export function LandingPage() {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   async function joinAsFan() {
     setLoading(true);
+    setError(null);
     const supabase = createClient();
-    const { error } = await supabase.auth.signInAnonymously();
-    if (error) {
+    const { error: authError } = await supabase.auth.signInAnonymously();
+    if (authError) {
+      setError("Could not join. Try again.");
       setLoading(false);
       return;
     }
-    router.push("/onboarding");
+    router.push("/");
   }
 
   return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-8 max-w-sm w-full">
-        <div className="flex flex-col items-center gap-3">
-          <Sparkles className="w-10 h-10 text-[var(--pink)]" />
-          <h1 className="text-5xl font-bold tracking-tight text-[var(--pink)]">
-            Novadrop
-          </h1>
-          <p className="text-muted-foreground text-lg text-center">
-            The festival experience app
+    <main className="min-h-dvh nd-nebula flex flex-col items-center justify-center px-6">
+      <div className="flex flex-col items-center gap-10 max-w-[430px] w-full">
+        {/* Brand mark */}
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl nd-gradient-nova flex items-center justify-center">
+            <span className="text-white text-3xl font-black">N</span>
+          </div>
+          <h1 className="nd-display text-white">Novadrop</h1>
+          <p className="nd-body text-white/60 text-center">
+            Catch drops. Complete quests.<br />
+            Own the festival.
           </p>
         </div>
 
+        {/* Actions */}
         <div className="flex flex-col gap-3 w-full">
-          <Button
+          <button
             onClick={joinAsFan}
             disabled={loading}
-            className="h-[52px] text-base font-semibold bg-[var(--pink)] hover:bg-[var(--pink)]/90 text-white rounded-xl"
+            className="nd-btn nd-btn-primary w-full text-base h-[52px]"
           >
-            {loading ? "Joining..." : "Join as Fan"}
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="h-[52px] text-base font-semibold border-[var(--pink-border)] text-[var(--pink-border)] hover:bg-[var(--pink)]/10 rounded-xl"
+            {loading ? "Joining..." : "JOIN AS FAN"}
+          </button>
+          <Link
+            href="/auth/login"
+            className="nd-btn nd-btn-secondary w-full text-base h-[52px] text-center"
           >
-            <Link href="/auth/login">Partner Sign In</Link>
-          </Button>
+            PARTNER SIGN IN
+          </Link>
         </div>
+
+        {error && (
+          <p className="nd-small text-nd-danger text-center">{error}</p>
+        )}
       </div>
 
-      <footer className="absolute bottom-6 text-xs text-muted-foreground">
-        Demo — fictional partners and artists
+      <footer className="absolute bottom-6">
+        <p className="nd-small opacity-50">
+          Demo &mdash; fictional partners and artists
+        </p>
       </footer>
     </main>
   );

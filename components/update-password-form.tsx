@@ -2,16 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -24,9 +14,7 @@ export function UpdatePasswordForm({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleForgotPassword = async (
-    e: React.SubmitEvent<HTMLFormElement>,
-  ) => {
+  const handleUpdatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const supabase = createClient();
     setIsLoading(true);
@@ -35,8 +23,7 @@ export function UpdatePasswordForm({
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/protected");
+      router.push("/");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -46,35 +33,48 @@ export function UpdatePasswordForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Reset Your Password</CardTitle>
-          <CardDescription>
-            Please enter your new password below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleForgotPassword}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="password">New password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="New password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Saving..." : "Save new password"}
-              </Button>
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="w-8 h-8 rounded-lg nd-gradient-nova flex items-center justify-center">
+            <span className="text-white text-sm font-black">N</span>
+          </div>
+          <span className="nd-h1 text-white">Novadrop</span>
+        </div>
+        <p className="nd-small">Reset your password</p>
+      </div>
+
+      <div className="nd-card p-6">
+        <form onSubmit={handleUpdatePassword}>
+          <div className="flex flex-col gap-5">
+            <div>
+              <label htmlFor="password" className="nd-label text-white/60 mb-1.5 block">
+                New password
+              </label>
+              <input
+                id="password"
+                type="password"
+                placeholder="New password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="nd-input"
+              />
             </div>
-          </form>
-        </CardContent>
-      </Card>
+            {error && <p className="text-sm text-nd-danger">{error}</p>}
+            <button
+              type="submit"
+              className="nd-btn nd-btn-primary w-full"
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "SAVE NEW PASSWORD"}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p className="nd-small text-center opacity-50">
+        Demo &mdash; fictional partners and artists
+      </p>
     </div>
   );
 }
