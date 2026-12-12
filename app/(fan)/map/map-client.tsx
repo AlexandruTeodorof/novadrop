@@ -41,6 +41,8 @@ export function MapClient() {
   const [hotspots, setHotspots] = useState<HotspotsData | null>(null);
   const [loadProgress, setLoadProgress] = useState(0);
   const mvRef = useRef<HTMLElement | null>(null);
+  const pathSvgRef = useRef<SVGSVGElement | null>(null);
+  const rafRef = useRef<number>(0);
 
   const navZone = searchParams.get("zone");
   const navLabel = searchParams.get("label");
@@ -118,6 +120,43 @@ export function MapClient() {
       selectZone(null);
     }
   }, [modelReady, hotspots, selectZone, navZone, navLabel]);
+
+  // Draw SVG path line between user dot and destination hotspot
+  useEffect(() => {
+    if (!navTarget || !modelReady) {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      return;
+    }
+    function updatePath() {
+      const mv = mvRef.current;
+      const svg = pathSvgRef.current;
+      if (!mv || !svg) { rafRef.current = requestAnimationFrame(updatePath); return; }
+      const userEl = mv.querySelector('[slot="hotspot-user"]') as HTMLElement | null;
+      const destEl = mv.querySelector(`[slot="hotspot-${navTarget!.zone}"]`) as HTMLElement | null;
+      if (userEl && destEl) {
+        const mvRect = mv.getBoundingClientRect();
+        const uRect = userEl.getBoundingClientRect();
+        const dRect = destEl.getBoundingClientRect();
+        const ux = uRect.left + uRect.width / 2 - mvRect.left;
+        const uy = uRect.top + uRect.height / 2 - mvRect.top;
+        const dx = dRect.left + dRect.width / 2 - mvRect.left;
+        const dy = dRect.top + dRect.height / 2 - mvRect.top;
+        svg.setAttribute("viewBox", `0 0 ${mvRect.width} ${mvRect.height}`);
+        svg.style.width = mvRect.width + "px";
+        svg.style.height = mvRect.height + "px";
+        const line = svg.querySelector("line");
+        if (line) {
+          line.setAttribute("x1", String(ux));
+          line.setAttribute("y1", String(uy));
+          line.setAttribute("x2", String(dx));
+          line.setAttribute("y2", String(dy));
+        }
+      }
+      rafRef.current = requestAnimationFrame(updatePath);
+    }
+    rafRef.current = requestAnimationFrame(updatePath);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, [navTarget, modelReady]);
 
   return (
     <div className="flex flex-col h-[calc(100dvh-72px)] bg-[#050510]">
@@ -233,17 +272,27 @@ export function MapClient() {
                     <div
                       className="user-dot"
                       slot="hotspot-user"
-                      data-position={metres([
-                        hotspots.zones[USER_ZONE].pos[0],
-                        hotspots.zones[USER_ZONE].pos[1] + 15,
-                        hotspots.zones[USER_ZONE].pos[2],
-                      ])}
+                      data-position={metres(hotspots.zones[USER_ZONE].pos)}
                       data-normal="0m 1m 0m"
                       data-visibility-attribute="visible"
                     />
                   )}
                 {/* @ts-expect-error closing web component */}
                 </model-viewer>
+                {navTarget && (
+                  <svg
+                    ref={pathSvgRef}
+                    className="absolute inset-0 z-10 pointer-events-none"
+                  >
+                    <line
+                      stroke="#4ADE80"
+                      strokeWidth="3"
+                      strokeDasharray="8 6"
+                      strokeLinecap="round"
+                      opacity="0.8"
+                    />
+                  </svg>
+                )}
               </div>
             )}
           </>
