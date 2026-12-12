@@ -31,7 +31,7 @@ export default function ComposePage() {
   const router = useRouter();
 
   const [title, setTitle] = useState("");
-  const [cap, setCap] = useState(8);
+  const [capStr, setCapStr] = useState("8");
   const [type, setType] = useState<"deal" | "perk">("deal");
   const [freeMin, setFreeMin] = useState(45);
   const [interest, setInterest] = useState<InterestTag | "any">("any");
@@ -84,6 +84,8 @@ export default function ComposePage() {
     const id = setInterval(fetchAudience, 5000);
     return () => clearInterval(id);
   }, [fetchAudience]);
+
+  const cap = Math.max(1, Math.min(500, Number(capStr) || 1));
 
   const handleLaunch = async () => {
     setLaunching(true);
@@ -177,10 +179,9 @@ export default function ComposePage() {
         </label>
         <input
           type="number"
-          value={cap}
-          onChange={(e) =>
-            setCap(Math.max(1, Math.min(500, Number(e.target.value) || 1)))
-          }
+          value={capStr}
+          onChange={(e) => setCapStr(e.target.value)}
+          onBlur={() => setCapStr(String(cap))}
           min={1}
           max={500}
           className="nd-input !w-24"
