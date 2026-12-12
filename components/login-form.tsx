@@ -96,6 +96,34 @@ export function LoginForm({
         </form>
       </div>
 
+      <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={async () => {
+            setIsLoading(true);
+            setError(null);
+            const supabase = createClient();
+            const { error: authError } = await supabase.auth.signInAnonymously();
+            if (authError) {
+              setError("Could not join. Try again.");
+              setIsLoading(false);
+              return;
+            }
+            router.push("/");
+          }}
+          disabled={isLoading}
+          className="nd-btn nd-btn-secondary w-full"
+        >
+          {isLoading ? "Joining..." : "LOGIN AS FAN"}
+        </button>
+        <p className="nd-small text-center">
+          Not registered yet?{" "}
+          <Link href="/auth/sign-up" className="text-nd-nova hover:text-nd-pulsar">
+            Join here
+          </Link>
+        </p>
+      </div>
+
       <p className="nd-small text-center opacity-50">
         Demo &mdash; fictional partners and artists
       </p>
