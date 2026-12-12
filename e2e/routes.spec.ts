@@ -48,7 +48,7 @@ test.describe("Auth pages structure", () => {
 
   test("sign-up has login link", async ({ page }) => {
     await page.goto("/auth/sign-up");
-    const loginLink = page.locator('a[href*="login"]');
+    const loginLink = page.locator('a[href*="login"]').first();
     await expect(loginLink).toBeVisible({ timeout: 10_000 });
   });
 
@@ -113,14 +113,14 @@ test.describe("Partner navigation (may redirect to login)", () => {
 });
 
 test.describe("Design system sections", () => {
-  test("design system has color tokens", async ({ page }) => {
+  test("design system has colors section", async ({ page }) => {
     await page.goto("/design-system");
-    await expect(page.locator("text=Color Tokens")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Colors")).toBeVisible({ timeout: 10_000 });
   });
 
-  test("design system has button examples", async ({ page }) => {
+  test("design system has buttons section", async ({ page }) => {
     await page.goto("/design-system");
-    await expect(page.locator("text=Buttons")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=04 — Buttons")).toBeVisible({ timeout: 10_000 });
   });
 });
 
