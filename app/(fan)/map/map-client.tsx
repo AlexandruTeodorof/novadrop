@@ -2,22 +2,24 @@
 
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import { ZoomIn, ZoomOut, LocateFixed, MapPin } from "lucide-react";
+import { ZoomIn, ZoomOut, LocateFixed, MapPin, Layers } from "lucide-react";
 
 const ZONES = [
-  { id: "Z01", label: "Main Entrance", x: 34.5, y: 16.1, icon: true },
-  { id: "Z02", label: "Commercial", x: 27.8, y: 20.1 },
-  { id: "Z03", label: "Central Plaza", x: 34.5, y: 46.4, icon: true },
-  { id: "Z04", label: "Main Stage", x: 18.8, y: 46.1, hot: true },
-  { id: "Z05", label: "Entertainment", x: 55.3, y: 23.8 },
-  { id: "Z06", label: "Experience", x: 54.5, y: 15.4 },
-  { id: "Z07", label: "Dance Dome", x: 15.0, y: 23.1, hot: true },
-  { id: "Z08", label: "Food District", x: 53.5, y: 45.4 },
-  { id: "Z09", label: "Discovery", x: 53.2, y: 57.8 },
-  { id: "Z11", label: "Guest Services", x: 15.0, y: 15.4 },
-  { id: "Z13", label: "Promenade", x: 34.5, y: 68.4 },
-  { id: "Z14", label: "Beach Lounge", x: 21.2, y: 73.1 },
-  { id: "Z15", label: "Beach Club", x: 52.4, y: 73.1, hot: true },
+  { id: "Z01", label: "Main Entrance", x: 38.5, y: 8.5 },
+  { id: "Z02", label: "Commercial", x: 30.5, y: 22.0 },
+  { id: "Z03", label: "Central Plaza", x: 40.0, y: 42.0 },
+  { id: "Z04", label: "Main Stage", x: 22.0, y: 48.0, hot: true },
+  { id: "Z05", label: "Entertainment", x: 62.0, y: 22.0 },
+  { id: "Z06", label: "Experience", x: 55.0, y: 11.0 },
+  { id: "Z07", label: "Dance Dome", x: 14.0, y: 20.0, hot: true },
+  { id: "Z08", label: "Food District", x: 56.0, y: 38.0 },
+  { id: "Z09", label: "Discovery", x: 60.0, y: 56.0 },
+  { id: "Z10", label: "Sanitary Hub", x: 5.0, y: 34.0 },
+  { id: "Z11", label: "Guest Services", x: 26.0, y: 13.0 },
+  { id: "Z12", label: "Technical", x: 5.5, y: 52.0 },
+  { id: "Z13", label: "Promenade", x: 38.0, y: 68.0 },
+  { id: "Z14", label: "Beach Lounge", x: 24.0, y: 80.0 },
+  { id: "Z15", label: "Beach Club", x: 56.0, y: 78.0, hot: true },
 ];
 
 const MIN_SCALE = 1;
@@ -27,6 +29,7 @@ export function MapClient() {
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [selected, setSelected] = useState<string | null>(null);
+  const [view, setView] = useState<"3d" | "plan">("3d");
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; startTx: number; startTy: number } | null>(null);
   const lastTouchDist = useRef<number | null>(null);
@@ -124,6 +127,17 @@ export function MapClient() {
         </div>
         <div className="flex items-center gap-1.5">
           <button
+            onClick={() => { setView(view === "3d" ? "plan" : "3d"); resetView(); }}
+            className={`h-9 px-3 flex items-center gap-1.5 rounded-xl border transition-colors text-xs font-medium ${
+              view === "3d"
+                ? "bg-nd-nova/15 border-nd-nova/30 text-nd-nova"
+                : "bg-white/8 border-white/10 text-white/60"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            {view === "3d" ? "3D" : "Plan"}
+          </button>
+          <button
             onClick={() => handleZoom(0.5)}
             className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/8 border border-white/10 text-white/60 active:bg-white/15 transition-colors"
           >
@@ -163,17 +177,28 @@ export function MapClient() {
             transition: dragRef.current ? "none" : "transform 0.2s ease-out",
           }}
         >
-          {/* SVG Map */}
-          <Image
-            src="/map/venue.svg"
-            alt="Novadrop venue map"
-            fill
-            className="object-contain opacity-85"
-            priority
-          />
+          {/* Map image */}
+          {view === "3d" ? (
+            <Image
+              src="/map/venue-3d.webp"
+              alt="Novadrop venue 3D render"
+              fill
+              className="object-cover object-left"
+              priority
+              sizes="100vw"
+            />
+          ) : (
+            <Image
+              src="/map/venue.svg"
+              alt="Novadrop venue plan"
+              fill
+              className="object-contain opacity-85"
+              priority
+            />
+          )}
 
-          {/* Zone markers */}
-          {ZONES.map((zone) => {
+          {/* Zone markers — only on plan view or when zoomed on 3D */}
+          {(view === "plan" || scale >= 1) && ZONES.map((zone) => {
             const isSelected = selected === zone.id;
             return (
               <button
@@ -185,7 +210,6 @@ export function MapClient() {
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-10 group"
                 style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
               >
-                {/* Pin dot */}
                 <div className="flex flex-col items-center gap-0.5">
                   <div
                     className={`w-2.5 h-2.5 rounded-full border-2 transition-all ${
@@ -193,15 +217,14 @@ export function MapClient() {
                         ? "bg-nd-nova border-nd-nova scale-150 shadow-[0_0_12px_rgba(255,92,168,0.6)]"
                         : zone.hot
                           ? "bg-nd-nova/80 border-nd-nova/60"
-                          : "bg-white/70 border-white/40"
+                          : "bg-white/90 border-white/60"
                     }`}
                   />
-                  {/* Label */}
                   <span
                     className={`text-[8px] font-semibold tracking-wide whitespace-nowrap px-1.5 py-0.5 rounded transition-all leading-none ${
                       isSelected
                         ? "bg-nd-nova text-white shadow-lg shadow-nd-nova/30 scale-110"
-                        : "bg-black/70 text-white/80 backdrop-blur-sm group-hover:bg-black/90"
+                        : "bg-black/70 text-white/90 backdrop-blur-sm group-hover:bg-black/90"
                     }`}
                   >
                     {zone.label.toUpperCase()}
