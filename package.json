@@ -6,7 +6,7 @@
     "start": "next start",
     "lint": "eslint .",
     "demo:reset": "tsx scripts/demo-reset.ts",
-    "smoke": "echo 'No smoke tests yet'"
+    "smoke": "bash scripts/smoke.sh"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.0.0",
