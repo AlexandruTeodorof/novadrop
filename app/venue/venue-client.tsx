@@ -167,57 +167,57 @@ export function VenueClient() {
   }
 
   return (
-    <div className="nd-nebula min-h-screen p-6 lg:p-10 flex flex-col gap-6">
+    <div className="nd-nebula min-h-screen p-4 lg:p-10 flex flex-col gap-4 lg:gap-6">
       {/* ── Top bar: branding + clock + next show ── */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Radio className="w-5 h-5 text-nd-danger animate-pulse" />
-            <span className="nd-label text-nd-danger">LIVE</span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 lg:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <Radio className="w-4 h-4 lg:w-5 lg:h-5 text-nd-danger animate-pulse" />
+            <span className="nd-label text-nd-danger text-xs lg:text-sm">LIVE</span>
           </div>
-          <span className="nd-h2 text-white/60">Festival venue</span>
+          <span className="nd-h2 text-white/60 text-sm lg:text-base hidden sm:block">Festival venue</span>
         </div>
 
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-3 lg:gap-8">
           {data.nextShow && data.nextShowMinutes !== null && (
-            <div className="flex items-center gap-3">
-              <Music className="w-5 h-5 text-nd-purple" />
-              <span className="nd-h2 text-nd-purple">
+            <div className="flex items-center gap-1.5 lg:gap-3">
+              <Music className="w-4 h-4 lg:w-5 lg:h-5 text-nd-purple" />
+              <span className="nd-h2 text-nd-purple text-xs lg:text-base truncate max-w-[80px] lg:max-w-none">
                 {data.nextShow.artistName}
               </span>
-              <span className="nd-label text-white/40">in</span>
-              <span className="nd-h2 text-nd-ice">
+              <span className="nd-label text-white/40 text-xs">in</span>
+              <span className="nd-h2 text-nd-ice text-xs lg:text-base">
                 {formatCountdown(data.nextShowMinutes)}
               </span>
             </div>
           )}
-          <div className="nd-numeric text-[48px] text-white tabular-nums">
+          <div className="nd-numeric text-2xl lg:text-[48px] text-white tabular-nums">
             {clock}
           </div>
         </div>
       </div>
 
       {/* ── Main grid ── */}
-      <div className="flex-1 grid grid-cols-3 gap-6">
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-3 gap-4 lg:gap-6">
         {/* ── Left: Fan count + active drops ── */}
-        <div className="col-span-2 flex flex-col gap-6">
+        <div className="lg:col-span-2 flex flex-col gap-4 lg:gap-6">
           {/* Fan count */}
-          <div className="nd-card p-6 flex items-center gap-6">
-            <Users className="w-10 h-10 text-nd-ice" />
+          <div className="nd-card p-4 lg:p-6 flex items-center gap-4 lg:gap-6">
+            <Users className="w-8 h-8 lg:w-10 lg:h-10 text-nd-ice" />
             <div>
-              <div className="nd-numeric text-[64px] leading-none text-nd-ice">
+              <div className="nd-numeric text-4xl lg:text-[64px] leading-none text-nd-ice">
                 {data.fanCount}
               </div>
-              <div className="nd-label text-white/40 mt-1">
+              <div className="nd-label text-white/40 mt-1 text-xs lg:text-sm">
                 FANS AT THE VENUE
               </div>
             </div>
           </div>
 
           {/* Crowd Intelligence */}
-          <div className="nd-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="nd-label text-nd-purple flex items-center gap-2">
+          <div className="nd-card p-4 lg:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div className="nd-label text-nd-purple flex items-center gap-2 text-xs lg:text-sm">
                 <Activity className="w-4 h-4" />
                 CROWD INTELLIGENCE
               </div>
@@ -226,18 +226,18 @@ export function VenueClient() {
                   <button
                     onClick={handleDemoSequence}
                     disabled={demoStep !== "idle" && demoStep !== "done"}
-                    className="px-4 py-2 text-sm flex items-center gap-2 rounded-lg font-bold disabled:opacity-50 bg-nd-danger text-white animate-pulse hover:animate-none"
+                    className="px-3 py-1.5 lg:px-4 lg:py-2 text-xs lg:text-sm flex items-center gap-1.5 rounded-lg font-bold disabled:opacity-50 bg-nd-danger text-white animate-pulse hover:animate-none"
                   >
-                    <Play className="w-4 h-4" />
+                    <Play className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                     DEMO
                   </button>
                 )}
                 <button
                   onClick={handleDensityCheck}
                   disabled={densityLoading}
-                  className="nd-btn px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
+                  className="nd-btn px-3 py-1.5 lg:px-4 lg:py-2 text-xs lg:text-sm flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                   {densityLoading ? "Analyzing…" : "Run Density Check"}
                 </button>
               </div>
@@ -304,16 +304,16 @@ export function VenueClient() {
                     const [r, g, b] = densityColor(ratio);
                     const barColor = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
                     return (
-                      <div key={z.zone} className="flex items-center gap-3">
-                        <div className="w-28 shrink-0 flex items-center gap-2">
+                      <div key={z.zone} className="flex items-center gap-2 lg:gap-3">
+                        <div className="w-20 lg:w-28 shrink-0 flex items-center gap-1.5">
                           {z.isHotspot && (
                             <span className="w-2 h-2 rounded-full bg-nd-danger animate-pulse shrink-0" />
                           )}
-                          <span className={`nd-small truncate ${z.isHotspot ? "text-nd-danger font-bold" : "text-white/70"}`}>
+                          <span className={`nd-small truncate text-xs lg:text-sm ${z.isHotspot ? "text-nd-danger font-bold" : "text-white/70"}`}>
                             {z.zone}
                           </span>
                         </div>
-                        <div className="flex-1 h-5 bg-nd-meteor rounded-full overflow-hidden">
+                        <div className="flex-1 h-4 lg:h-5 bg-nd-meteor rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{ width: `${pct}%`, backgroundColor: barColor }}
@@ -354,59 +354,59 @@ export function VenueClient() {
           </div>
 
           {/* Active drops */}
-          <div className="flex-1 flex flex-col gap-4">
-            <div className="nd-label text-white/40 flex items-center gap-2">
+          <div className="flex-1 flex flex-col gap-3 lg:gap-4">
+            <div className="nd-label text-white/40 flex items-center gap-2 text-xs lg:text-sm">
               <Zap className="w-4 h-4" />
               LIVE DROPS
             </div>
 
             {data.activeDrops.length === 0 ? (
-              <div className="nd-card p-8 flex-1 flex items-center justify-center">
-                <p className="nd-h2 text-white/20">No active drops right now</p>
+              <div className="nd-card p-6 lg:p-8 flex-1 flex items-center justify-center">
+                <p className="nd-h2 text-white/20 text-sm lg:text-base">No active drops right now</p>
               </div>
             ) : (
-              <div className="grid gap-4">
+              <div className="grid gap-3 lg:gap-4">
                 {data.activeDrops.map((drop) => {
                   const pct =
                     drop.cap > 0
                       ? Math.round((drop.claimedCount / drop.cap) * 100)
                       : 0;
                   return (
-                    <div key={drop.id} className="nd-card p-5">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <Zap className="w-6 h-6 text-nd-nova" />
-                          <span className="nd-h2 text-white">
+                    <div key={drop.id} className="nd-card p-3 lg:p-5">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 mb-2 lg:mb-3">
+                        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
+                          <Zap className="w-5 h-5 lg:w-6 lg:h-6 text-nd-nova shrink-0" />
+                          <span className="nd-h2 text-white text-sm lg:text-base truncate">
                             {drop.partnerName}
                           </span>
-                          <span className="nd-body text-white/60">
+                          <span className="nd-body text-white/60 text-xs lg:text-sm truncate hidden sm:block">
                             {drop.title}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="nd-numeric text-[32px] text-nd-nova">
+                        <div className="flex items-center gap-1 pl-7 sm:pl-0">
+                          <span className="nd-numeric text-xl lg:text-[32px] text-nd-nova">
                             {drop.claimedCount}
                           </span>
-                          <span className="nd-h2 text-white/40">
+                          <span className="nd-h2 text-white/40 text-sm lg:text-base">
                             / {drop.cap}
                           </span>
                         </div>
                       </div>
 
-                      <div className="nd-progress h-3">
+                      <div className="nd-progress h-2 lg:h-3">
                         <div
                           className="nd-progress-fill"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
 
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="nd-small">
+                      <div className="flex items-center justify-between mt-1.5 lg:mt-2">
+                        <span className="nd-small text-xs">
                           {drop.remaining > 0
                             ? `${drop.remaining} spots left`
                             : "Sold out!"}
                         </span>
-                        <span className="nd-small">
+                        <span className="nd-small text-xs">
                           ends {formatTime(drop.endsAt)}
                         </span>
                       </div>
@@ -418,23 +418,23 @@ export function VenueClient() {
           </div>
         </div>
 
-        {/* ── Right: Achievements + Narrator ── */}
-        <div className="flex flex-col gap-6">
+        {/* ── Right / Bottom: Achievements + Narrator ── */}
+        <div className="flex flex-col gap-4 lg:gap-6">
           {/* Gold achievements */}
           {data.recentGold.length > 0 && (
-            <div className="nd-card p-6">
-              <div className="nd-label text-nd-gold flex items-center gap-2 mb-4">
+            <div className="nd-card p-4 lg:p-6">
+              <div className="nd-label text-nd-gold flex items-center gap-2 mb-3 lg:mb-4 text-xs lg:text-sm">
                 <Star className="w-4 h-4" />
                 NEW GOLD FANS
               </div>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2 lg:gap-3">
                 {data.recentGold.map((g, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <Star className="w-6 h-6 text-nd-gold" />
+                  <div key={i} className="flex items-center gap-2 lg:gap-3">
+                    <Star className="w-5 h-5 lg:w-6 lg:h-6 text-nd-gold" />
                     <div>
-                      <div className="nd-h2 text-nd-gold">{g.nickname}</div>
+                      <div className="nd-h2 text-nd-gold text-sm lg:text-base">{g.nickname}</div>
                       {g.perkTitle && (
-                        <div className="nd-small">{g.perkTitle}</div>
+                        <div className="nd-small text-xs">{g.perkTitle}</div>
                       )}
                     </div>
                   </div>
@@ -444,34 +444,34 @@ export function VenueClient() {
           )}
 
           {/* Narrator ticker */}
-          <div className="nd-card p-6 flex-1">
-            <div className="nd-label text-nd-purple flex items-center gap-2 mb-4">
+          <div className="nd-card p-4 lg:p-6 flex-1">
+            <div className="nd-label text-nd-purple flex items-center gap-2 mb-3 lg:mb-4 text-xs lg:text-sm">
               <Clock className="w-4 h-4" />
               FESTIVAL FEED
             </div>
             {data.narratorLines.length > 0 ? (
               <div
                 ref={tickerRef}
-                className="flex flex-col gap-4 overflow-hidden"
+                className="flex flex-col gap-3 lg:gap-4 overflow-hidden"
               >
                 {data.narratorLines.map((line, i) => (
                   <div
                     key={i}
-                    className="nd-body text-white/80 animate-fade-in"
+                    className="nd-body text-white/80 animate-fade-in text-sm lg:text-base"
                   >
                     {line.text}
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="nd-body text-white/20">
+              <div className="nd-body text-white/20 text-sm">
                 Waiting for festival events…
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="text-center nd-small text-white/20">
+          <div className="text-center nd-small text-white/20 text-xs pb-4 lg:pb-0">
             Demo — fictional partners and artists
           </div>
         </div>
