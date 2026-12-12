@@ -10,8 +10,10 @@ import {
   Heart,
   ArrowLeft,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import { saveOnboarding, getFeed } from "@/lib/server/actions";
 import { TIER_THRESHOLDS } from "@/lib/contract";
 import type { FanProfile, InterestTag, FestivalDay } from "@/lib/contract";
@@ -283,6 +285,19 @@ export function ProfileClient({ fan }: { fan: FanProfile }) {
         <Sparkles className="w-5 h-5 text-nd-purple" />
         AI Companion Settings
       </Link>
+
+      {/* Sign out */}
+      <button
+        onClick={async () => {
+          const sb = createClient();
+          await sb.auth.signOut();
+          window.location.href = "/auth/login";
+        }}
+        className="nd-btn nd-btn-ghost w-full text-nd-danger/70 hover:text-nd-danger flex items-center justify-center gap-2"
+      >
+        <LogOut className="w-4 h-4" />
+        Sign out
+      </button>
 
       {/* Seeded label */}
       {fan.isSeeded && (
