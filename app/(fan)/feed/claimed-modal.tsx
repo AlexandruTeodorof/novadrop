@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Navigation } from "lucide-react";
 import { giveUpDeal } from "@/lib/server/actions";
+import { QRCode } from "@/components/qr-code";
 import type { DropCode } from "@/lib/contract";
 
 export function ClaimedModal({
@@ -53,6 +54,9 @@ export function ClaimedModal({
           </div>
         ) : (
           <div className="bg-nd-eclipse border border-nd-pulsar/20 rounded-2xl p-5 mb-4">
+            <div className="flex justify-center mb-3">
+              <QRCode value={code.code} size={140} />
+            </div>
             <p className="nd-code text-nd-nova">
               {code.code}
             </p>

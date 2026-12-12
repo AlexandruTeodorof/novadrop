@@ -10,6 +10,8 @@ import {
   getFeed,
   getMyProfile,
 } from "@/lib/server/actions";
+import { QRCode } from "@/components/qr-code";
+import { QRScanButton } from "@/components/qr-scanner";
 import type { Challenge } from "@/lib/contract";
 
 function IssueTab({ challenges }: { challenges: Challenge[] }) {
@@ -56,7 +58,8 @@ function IssueTab({ challenges }: { challenges: Challenge[] }) {
   if (issuedCode) {
     return (
       <div className="flex flex-col items-center gap-5 py-8">
-        <p className="nd-small">Give this code to the fan</p>
+        <p className="nd-small">Let the fan scan this</p>
+        <QRCode value={issuedCode} size={160} />
         <p className="nd-code text-white">
           {issuedCode}
         </p>
@@ -213,6 +216,15 @@ function RedeemTab() {
         <QrCode className="h-5 w-5" />
         {redeeming ? "Redeeming…" : "REDEEM"}
       </button>
+
+      <QRScanButton
+        onScan={(code) => {
+          const chars = code.replace("-", "").split("");
+          const next = ["", "", "", "", "", ""];
+          chars.slice(0, 6).forEach((c, i) => { next[i] = c.toUpperCase(); });
+          setDigits(next);
+        }}
+      />
 
       {/* Result messages */}
       {result?.ok && (

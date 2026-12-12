@@ -3,6 +3,8 @@
 import { useState, useRef, useTransition } from "react";
 import { Check, AlertTriangle, Ticket, Trophy } from "lucide-react";
 import { redeemChallengeCode, getMyCodes } from "@/lib/server/actions";
+import { QRCode } from "@/components/qr-code";
+import { QRScanButton } from "@/components/qr-scanner";
 import type {
   DropCode,
   ChallengeCode,
@@ -128,6 +130,13 @@ export function CodesClient({
           {isPending ? "Checking..." : "REDEEM"}
         </button>
 
+        <QRScanButton
+          onScan={(code) => {
+            const chars = code.replace("-", "").split("");
+            setDigits(chars.slice(0, 6).map((c) => c.toUpperCase()));
+          }}
+        />
+
         {/* Success message */}
         {success && (
           <div className="flex items-center gap-2 mt-4">
@@ -176,9 +185,14 @@ export function CodesClient({
                 {c.drop.partnerName} · {formatTime(c.issuedAt)}
               </p>
               {!c.usedAt && (
-                <p className="nd-code text-nd-nova mt-2 text-[28px]">
-                  {c.code}
-                </p>
+                <>
+                  <div className="flex justify-center mt-3">
+                    <QRCode value={c.code} size={120} />
+                  </div>
+                  <p className="nd-code text-nd-nova mt-2 text-[28px]">
+                    {c.code}
+                  </p>
+                </>
               )}
             </div>
           ))}

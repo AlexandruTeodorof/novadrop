@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Camera, X } from "lucide-react";
+
+export function QRScanButton({ onScan }: { onScan: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="nd-btn nd-btn-ghost w-full flex items-center justify-center gap-2"
+      >
+        <Camera className="w-4 h-4" />
+        Scan QR Code
+      </button>
+      {open && (
+        <QRScannerModal
+          onScan={(code) => {
+            setOpen(false);
+            onScan(code);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function QRScannerModal({
+  onScan,
+  onClose,
+}: {
+  onScan: (code: string) => void;
+  onClose: () => void;
+}) {
+  const scannerRef = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const scannerInstanceRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      const { Html5Qrcode } = await import("html5-qrcode");
+      if (!mounted || !scannerRef.current) return;
+
+      const scannerId = "qr-reader-" + Date.now();
+      scannerRef.current.id = scannerId;
+
+      const scanner = new Html5Qrcode(scannerId);
+      scannerInstanceRef.current = scanner;
+
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decoded) => {
+            const match = decoded.match(/[A-Z0-9]{3}-[A-Z0-9]{3}/);
+            if (match) {
+              scanner.stop().catch(() => {});
+              onScan(match[0]);
+            }
+          },
+          () => {},
+        );
+      } catch {
+        if (mounted) setError("Could not access camera");
+      }
+    })();
+
+    return () => {
+      mounted = false;
+      scannerInstanceRef.current?.stop().catch(() => {});
+    };
+  }, [onScan]);
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center animate-fade-in">
+      <div className="absolute inset-0 bg-nd-void/90" onClick={onClose} />
+      <div className="relative w-full max-w-sm mx-4 nd-card p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="nd-h2 text-base">Scan QR Code</h3>
+          <button onClick={onClose} className="text-white/40 hover:text-white p-1">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {error ? (
+          <p className="text-sm text-nd-danger text-center py-8">{error}</p>
+        ) : (
+          <div
+            ref={scannerRef}
+            className="rounded-lg overflow-hidden [&_video]:!rounded-lg"
+          />
+        )}
+        <p className="nd-small text-center mt-3">Point camera at the QR code</p>
+      </div>
+    </div>
+  );
+}
