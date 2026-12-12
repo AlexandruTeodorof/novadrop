@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Zap, Target, Calendar, Music } from "lucide-react";
+import { Zap, Target, Calendar, Music, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { getFeed } from "@/lib/server/actions";
+import { getFeed, getAiCompanionSuggestion } from "@/lib/server/actions";
 import type { FanProfile, FeedData, Drop, DropCode } from "@/lib/contract";
 import { DropAlert } from "./drop-alert";
 import { ClaimedModal } from "./claimed-modal";
@@ -53,6 +53,8 @@ export function FeedClient({
   const [claimedCode, setClaimedCode] = useState<DropCode | null>(null);
   const [tierUp, setTierUp] = useState<{ newTier: string; points: number } | null>(null);
   const [newDeals, setNewDeals] = useState(0);
+  const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const refreshFeed = useCallback(async () => {
     const result = await getFeed();
@@ -169,6 +171,43 @@ export function FeedClient({
             </p>
           </div>
         )}
+
+        {/* AI Companion */}
+        <div>
+          {aiSuggestion ? (
+            <div className="nd-card border border-nd-nova/30 bg-nd-nova/5 p-4">
+              <div className="flex items-start gap-3">
+                <Sparkles className="w-5 h-5 text-nd-nova shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="nd-label text-xs text-nd-nova mb-1">AI SUGGESTION</p>
+                  <p className="text-sm text-white leading-relaxed">{aiSuggestion}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setAiSuggestion(null)}
+                className="nd-btn nd-btn-ghost nd-btn-small w-full mt-3 text-xs"
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={async () => {
+                setAiLoading(true);
+                const r = await getAiCompanionSuggestion();
+                setAiSuggestion(r.ok ? r.data : "Something went wrong. Try again!");
+                setAiLoading(false);
+              }}
+              disabled={aiLoading}
+              className="nd-btn nd-btn-ghost w-full flex items-center justify-center gap-2 border border-nd-nova/20 bg-nd-nova/5"
+            >
+              <Sparkles className={`w-4 h-4 text-nd-nova ${aiLoading ? "animate-spin" : ""}`} />
+              <span className="text-sm text-nd-nova font-medium">
+                {aiLoading ? "Thinking..." : "What should I do?"}
+              </span>
+            </button>
+          )}
+        </div>
 
         {/* LIVE DEALS section */}
         <section id="live-deals">

@@ -1275,3 +1275,54 @@ export async function composeDropTitle(
     return { ok: true, data: input.slice(0, 40) };
   }
 }
+
+export async function getAiCompanionSuggestion(): Promise<ActionResult<string>> {
+  const sb = await createClient();
+  const userId = await uid();
+  if (!userId) return { ok: false, error: "unknown" };
+
+  const model = await resolveModel(sb, userId);
+  if (!model) return { ok: true, data: "Connect an AI key in Settings → AI to unlock your personal companion." };
+
+  const { data: fan } = await sb
+    .from("fans")
+    .select("nickname, interests, points, tier, picked_show_ids")
+    .eq("auth_user_id", userId)
+    .single();
+
+  if (!fan) return { ok: false, error: "unknown" };
+
+  const { data: drops } = await sb
+    .from("drops")
+    .select("title, type, cap, claimed_count, starts_at, ends_at, partners(name)")
+    .gte("ends_at", new Date().toISOString())
+    .order("ends_at", { ascending: true })
+    .limit(5);
+
+  const { data: challenges } = await sb
+    .from("challenges")
+    .select("title, duration_min, points, partners(name)")
+    .limit(5);
+
+  const { data: shows } = await sb
+    .from("shows")
+    .select("artist_name, stage, starts_at")
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at", { ascending: true })
+    .limit(3);
+
+  try {
+    const { text } = await generateText({
+      model,
+      system: SYSTEM_PROMPTS.fanCompanion,
+      prompt: `Fan: ${fan.nickname} (${fan.tier} tier, ${fan.points} pts, interests: ${(fan.interests as string[]).join(", ")})
+Active deals: ${JSON.stringify(drops ?? [])}
+Available challenges: ${JSON.stringify(challenges ?? [])}
+Upcoming shows: ${JSON.stringify(shows ?? [])}
+Current time: ${new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit" })}`,
+    });
+    return { ok: true, data: text.trim() };
+  } catch {
+    return { ok: true, data: "Hmm, I couldn't think of anything right now. Try again in a moment!" };
+  }
+}
