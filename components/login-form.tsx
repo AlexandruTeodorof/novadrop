@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function LoginForm({
@@ -15,7 +14,6 @@ export function LoginForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +27,7 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      router.push("/");
+      window.location.href = "/";
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -109,7 +107,7 @@ export function LoginForm({
               setIsLoading(false);
               return;
             }
-            router.push("/");
+            window.location.href = "/";
           }}
           disabled={isLoading}
           className="nd-btn nd-btn-secondary w-full"

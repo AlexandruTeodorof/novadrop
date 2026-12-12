@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,7 +8,6 @@ import Link from "next/link";
 export function LandingPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
   async function joinAsFan() {
     setIsLoading(true);
@@ -21,7 +19,7 @@ export function LandingPage() {
       setIsLoading(false);
       return;
     }
-    router.push("/");
+    window.location.href = "/";
   }
 
   return (
