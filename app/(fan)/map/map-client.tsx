@@ -34,6 +34,7 @@ export function MapClient() {
   const [modelReady, setModelReady] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [hotspots, setHotspots] = useState<HotspotsData | null>(null);
+  const [loadProgress, setLoadProgress] = useState(0);
   const mvRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -79,8 +80,18 @@ export function MapClient() {
     const mv = mvRef.current;
     if (!mv) return;
     const onLoad = () => setModelReady(true);
+    const onProgress = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.totalProgress != null) {
+        setLoadProgress(Math.round(detail.totalProgress * 100));
+      }
+    };
     mv.addEventListener("load", onLoad);
-    return () => mv.removeEventListener("load", onLoad);
+    mv.addEventListener("progress", onProgress);
+    return () => {
+      mv.removeEventListener("load", onLoad);
+      mv.removeEventListener("progress", onProgress);
+    };
   }, [scriptLoaded]);
 
   useEffect(() => {
@@ -132,9 +143,31 @@ export function MapClient() {
             />
 
             {!modelReady && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#050510]">
-                <Loader2 className="w-8 h-8 text-nd-nova animate-spin mb-3" />
-                <p className="text-sm text-white/50">Loading 3D venue...</p>
+              <div className="absolute inset-0 z-20 flex flex-col items-end justify-end">
+                <Image
+                  src="/map/venue-3d.webp"
+                  alt="Venue preview"
+                  fill
+                  className="object-cover object-left"
+                  priority
+                />
+                <div className="relative z-10 w-full p-4 bg-gradient-to-t from-black/80 to-transparent">
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="w-4 h-4 text-nd-nova animate-spin shrink-0" />
+                    <div className="flex-1">
+                      <div className="nd-progress h-1.5">
+                        <div
+                          className="nd-progress-fill transition-all duration-300"
+                          style={{ width: `${loadProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                    <span className="text-xs text-white/60 font-medium tabular-nums w-8 text-right">
+                      {loadProgress}%
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-white/40 mt-1.5 text-center">Loading 3D model...</p>
+                </div>
               </div>
             )}
 
@@ -155,7 +188,8 @@ export function MapClient() {
                   interpolation-decay="120"
                   min-camera-orbit="auto 5deg 40m"
                   max-camera-orbit="auto 80deg 1100m"
-                  style={{ width: "100%", height: "100%", ["--progress-bar-color" as string]: "#FF5CA8" }}
+                  poster="/map/venue-3d.webp"
+                  style={{ width: "100%", height: "100%", ["--progress-bar-color" as string]: "transparent", ["--poster-color" as string]: "transparent" }}
                   loading="eager"
                 >
                   {hotspots &&
