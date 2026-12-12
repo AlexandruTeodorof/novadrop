@@ -6,11 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { getFeed, getAiCompanionSuggestion } from "@/lib/server/actions";
-import type { FanProfile, FeedData, Drop, DropCode } from "@/lib/contract";
+import type { FanProfile, FeedData, Drop, DropCode, Challenge } from "@/lib/contract";
 import { DropAlert } from "./drop-alert";
 import { ClaimedModal } from "./claimed-modal";
 import { TierUpModal } from "./tier-up-modal";
 import { QuestCard } from "./quest-card";
+import { ChallengeSheet } from "./challenge-sheet";
 
 function formatCountdown(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
@@ -55,6 +56,7 @@ export function FeedClient({
   const [newDeals, setNewDeals] = useState(0);
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
 
   const refreshFeed = useCallback(async () => {
     const result = await getFeed();
@@ -75,9 +77,17 @@ export function FeedClient({
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "drops" },
-        () => {
+        async () => {
           setNewDeals((n) => n + 1);
-          refreshFeed();
+          const result = await getFeed();
+          if (result.ok) {
+            setFeed(result.data);
+            const newest = result.data.activeDrops
+              .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())[0];
+            if (newest && !alertDrop) {
+              setAlertDrop(newest);
+            }
+          }
         },
       )
       .on(
@@ -295,9 +305,10 @@ export function FeedClient({
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x no-scrollbar">
               {feed.challenges.slice(0, 5).map((ch) => (
-                <div
+                <button
                   key={ch.id}
-                  className="shrink-0 w-[220px] snap-start nd-card p-4"
+                  onClick={() => setActiveChallenge(ch)}
+                  className="shrink-0 w-[220px] snap-start nd-card p-4 text-left active:scale-[0.97] transition-transform"
                 >
                   <h3 className="text-sm font-semibold mb-1 line-clamp-2">
                     {ch.title}
@@ -311,7 +322,7 @@ export function FeedClient({
                       +{ch.points} pts
                     </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </section>
@@ -421,6 +432,14 @@ export function FeedClient({
           newTier={tierUp.newTier}
           points={tierUp.points}
           onClose={() => setTierUp(null)}
+        />
+      )}
+
+      {/* Challenge sheet */}
+      {activeChallenge && (
+        <ChallengeSheet
+          challenge={activeChallenge}
+          onClose={() => setActiveChallenge(null)}
         />
       )}
     </div>
