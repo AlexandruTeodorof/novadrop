@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Radio, Users, Zap, Star, Clock, Music, Activity, Send, Play } from "lucide-react";
+import { Radio, Users, Zap, Star, Clock, Music, Activity, Send, Play, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { getVenueData, runDensityCheck, getCrowdInsight } from "@/lib/server/actions";
 import type { VenueData } from "@/lib/server/actions";
 import type { DensityMap } from "@/lib/contract";
@@ -167,31 +168,35 @@ export function VenueClient() {
   }
 
   return (
-    <div className="nd-nebula min-h-screen p-4 lg:p-10 flex flex-col gap-4 lg:gap-6">
-      {/* ── Top bar: branding + clock + next show ── */}
-      <div className="flex items-center justify-between gap-3">
+    <div className="nd-nebula min-h-screen p-4 lg:p-10 flex flex-col gap-4 lg:gap-6 overflow-x-hidden">
+      {/* ── Top bar: back + branding + clock + next show ── */}
+      <div className="flex flex-wrap items-center justify-between gap-2 lg:gap-3">
         <div className="flex items-center gap-2 lg:gap-4 shrink-0">
+          <Link href="/p" className="flex items-center gap-1.5 text-white/50 hover:text-white transition-colors">
+            <ArrowLeft className="w-4 h-4 lg:w-5 lg:h-5" />
+            <span className="nd-small text-xs hidden sm:inline">Dashboard</span>
+          </Link>
+          <div className="w-px h-4 bg-white/20 hidden sm:block" />
           <div className="flex items-center gap-1.5">
             <Radio className="w-4 h-4 lg:w-5 lg:h-5 text-nd-danger animate-pulse" />
             <span className="nd-label text-nd-danger text-xs lg:text-sm">LIVE</span>
           </div>
-          <span className="nd-h2 text-white/60 text-sm lg:text-base hidden sm:block">Festival venue</span>
         </div>
 
-        <div className="flex items-center gap-3 lg:gap-8">
+        <div className="flex flex-wrap items-center justify-end gap-2 lg:gap-8">
           {data.nextShow && data.nextShowMinutes !== null && (
             <div className="flex items-center gap-1.5 lg:gap-3">
-              <Music className="w-4 h-4 lg:w-5 lg:h-5 text-nd-purple" />
+              <Music className="w-4 h-4 lg:w-5 lg:h-5 text-nd-purple shrink-0" />
               <span className="nd-h2 text-nd-purple text-xs lg:text-base truncate max-w-[80px] lg:max-w-none">
                 {data.nextShow.artistName}
               </span>
               <span className="nd-label text-white/40 text-xs">in</span>
-              <span className="nd-h2 text-nd-ice text-xs lg:text-base">
+              <span className="nd-h2 text-nd-ice text-xs lg:text-base whitespace-nowrap">
                 {formatCountdown(data.nextShowMinutes)}
               </span>
             </div>
           )}
-          <div className="nd-numeric text-2xl lg:text-[48px] text-white tabular-nums">
+          <div className="nd-numeric text-xl lg:text-[48px] text-white tabular-nums whitespace-nowrap">
             {clock}
           </div>
         </div>
@@ -297,8 +302,9 @@ export function VenueClient() {
                 </div>
 
                 <div className="grid gap-2">
-                  {density.zones.map((z) => {
+                  {(() => {
                     const maxFans = Math.max(...density.zones.map((d) => d.fanCount), 1);
+                    return density.zones.map((z) => {
                     const ratio = z.fanCount / maxFans;
                     const pct = Math.round(ratio * 100);
                     const [r, g, b] = densityColor(ratio);
@@ -324,7 +330,8 @@ export function VenueClient() {
                         </span>
                       </div>
                     );
-                  })}
+                    });
+                  })()}
                 </div>
 
                 {/* AI crowd insight */}
