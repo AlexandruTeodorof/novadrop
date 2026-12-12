@@ -337,48 +337,107 @@ export function FeedClient({
           </p>
         )}
 
-        {/* TODAY'S SCHEDULE */}
-        {feed.schedule.length > 0 && (
-          <section>
-            <div className="flex items-center gap-2 mb-3">
-              <Calendar className="w-4 h-4 text-nd-ice" />
-              <h2 className="nd-label">TODAY&apos;S SCHEDULE</h2>
-            </div>
-            {feed.schedule.map((day) => (
-              <div key={day.date} className="space-y-2">
-                {day.shows
-                  .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-                  .map((show) => {
-                    const isPast = new Date(show.startsAt).getTime() + 90 * 60_000 < Date.now();
-                    const isNext = feed.nextShow?.id === show.id;
-                    return (
-                      <div
-                        key={show.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg ${
-                          isNext
-                            ? "bg-nd-nova/10 border border-nd-nova/30"
-                            : isPast
-                              ? "opacity-40"
-                              : "bg-nd-meteor/50"
-                        }`}
-                      >
-                        <Music className={`w-4 h-4 shrink-0 ${isNext ? "text-nd-nova" : "text-white/40"}`} />
-                        <div className="flex-1 min-w-0">
-                          <span className={`text-sm font-semibold ${isNext ? "text-nd-nova" : "text-white"}`}>
-                            {show.artistName}
-                          </span>
-                          <span className="nd-small text-white/40 ml-2">{show.stage}</span>
-                        </div>
-                        <span className={`nd-numeric text-sm shrink-0 ${isNext ? "text-nd-nova" : "text-white/50"}`}>
-                          {formatTime(show.startsAt)}
-                        </span>
-                      </div>
-                    );
-                  })}
+        {/* SCHEDULE */}
+        {feed.schedule.length > 0 && (() => {
+          const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
+          const days = feed.schedule.map((d) => d.date).sort();
+          const activeDay = days.includes(today) ? today : days[0];
+          const dayShows = feed.schedule.find((d) => d.date === activeDay)?.shows ?? [];
+          const picked = new Set(fan.pickedShowIds);
+          const sorted = [...dayShows].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+          const pickedShows = sorted.filter((s) => picked.has(s.id));
+          const otherShows = sorted.filter((s) => !picked.has(s.id));
+
+          return (
+            <section>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-nd-ice" />
+                  <h2 className="nd-label">SCHEDULE</h2>
+                </div>
+                {days.length > 1 && (
+                  <div className="flex gap-1.5">
+                    {days.map((d) => {
+                      const label = new Date(d + "T00:00:00+02:00").toLocaleDateString("en-GB", {
+                        day: "numeric", month: "short", timeZone: "Europe/Bucharest",
+                      });
+                      return (
+                        <button
+                          key={d}
+                          onClick={() => {
+                            const el = document.querySelector(`[data-day="${d}"]`);
+                            el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                            d === activeDay
+                              ? "bg-nd-nova/15 text-nd-nova border border-nd-nova/30"
+                              : "bg-white/5 text-white/40 border border-white/10"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            ))}
-          </section>
-        )}
+
+              <div data-day={activeDay} className="space-y-2">
+                {pickedShows.length > 0 && (
+                  <p className="text-[11px] text-nd-nova/60 uppercase tracking-wider font-semibold">My picks</p>
+                )}
+                {pickedShows.map((show) => {
+                  const isPast = new Date(show.startsAt).getTime() + 90 * 60_000 < Date.now();
+                  const isNext = feed.nextShow?.id === show.id;
+                  return (
+                    <div
+                      key={show.id}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
+                        isNext
+                          ? "bg-nd-nova/10 border border-nd-nova/30"
+                          : isPast
+                            ? "opacity-40"
+                            : "bg-nd-meteor/50"
+                      }`}
+                    >
+                      <Music className={`w-4 h-4 shrink-0 ${isNext ? "text-nd-nova" : "text-white/40"}`} />
+                      <div className="flex-1 min-w-0">
+                        <span className={`text-sm font-semibold ${isNext ? "text-nd-nova" : "text-white"}`}>
+                          {show.artistName}
+                        </span>
+                        <span className="nd-small text-white/40 ml-2">{show.stage}</span>
+                      </div>
+                      <span className={`nd-numeric text-sm shrink-0 ${isNext ? "text-nd-nova" : "text-white/50"}`}>
+                        {formatTime(show.startsAt)}
+                      </span>
+                    </div>
+                  );
+                })}
+                {otherShows.length > 0 && pickedShows.length > 0 && (
+                  <p className="text-[11px] text-white/25 uppercase tracking-wider font-semibold mt-3">Other shows</p>
+                )}
+                {otherShows.map((show) => {
+                  const isPast = new Date(show.startsAt).getTime() + 90 * 60_000 < Date.now();
+                  return (
+                    <div
+                      key={show.id}
+                      className={`flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.02] ${isPast ? "opacity-20" : "opacity-40"}`}
+                    >
+                      <Music className="w-3.5 h-3.5 shrink-0 text-white/20" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs text-white/40">{show.artistName}</span>
+                        <span className="nd-small text-white/20 ml-2 text-[10px]">{show.stage}</span>
+                      </div>
+                      <span className="nd-numeric text-xs shrink-0 text-white/25">
+                        {formatTime(show.startsAt)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Enter code / My codes row */}
         <div className="flex gap-3">
