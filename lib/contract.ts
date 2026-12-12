@@ -52,17 +52,12 @@ export type AnswerQuestStopReason =
   | "expired"
   | "wrong_quest"
   | "unknown";
-export type SaveAiConfigReason =
-  | "invalid_key"
-  | "unsupported_provider"
-  | "unknown";
 export type RunDensityCheckReason = "no_data" | "unknown";
 
 // --- Shared data shapes ---
 
 export type ChallengeSize = "big" | "small";
 export type QuestStatus = "active" | "completed" | "expired";
-export type AiProvider = "anthropic" | "openai" | "google";
 
 export type InterestTag = "music" | "food" | "family" | "friends";
 
@@ -216,11 +211,6 @@ export interface QuestStop {
 // Server-only: includes correctOption for grading
 export interface QuestStopFull extends QuestStop {
   correctOption: number;
-}
-
-export interface AiSettings {
-  provider: AiProvider;
-  hasKey: boolean;
 }
 
 export interface ZoneDensity {

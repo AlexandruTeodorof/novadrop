@@ -94,10 +94,6 @@ test.describe("Fan navigation (may redirect to login)", () => {
     expect(response?.status()).toBeLessThan(500);
   });
 
-  test("AI settings page loads", async ({ page }) => {
-    const response = await page.goto("/me/ai-settings");
-    expect(response?.status()).toBeLessThan(500);
-  });
 });
 
 test.describe("Partner navigation (may redirect to login)", () => {
@@ -146,7 +142,7 @@ test.describe("No server errors on any route", () => {
     "/", "/auth/login", "/auth/sign-up", "/auth/forgot-password",
     "/auth/sign-up-success", "/auth/update-password", "/auth/error",
     "/venue", "/design-system", "/onboarding",
-    "/feed", "/map", "/code", "/me", "/me/ai-settings",
+    "/feed", "/map", "/code", "/me",
     "/p", "/p/compose", "/p/codes",
   ];
 

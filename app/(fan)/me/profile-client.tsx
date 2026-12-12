@@ -9,12 +9,10 @@ import {
   Users,
   Heart,
   ArrowLeft,
-  Sparkles,
   LogOut,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { saveOnboarding, getFeed } from "@/lib/server/actions";
 import { TIER_THRESHOLDS, FOOD_SUBCATEGORIES, hasFoodInterest } from "@/lib/contract";
@@ -314,12 +312,6 @@ export function ProfileClient({ fan }: { fan: FanProfile }) {
       >
         Edit interests &amp; shows
       </button>
-
-      {/* AI settings link */}
-      <Link href="/me/ai-settings" className="nd-btn nd-btn-ghost w-full">
-        <Sparkles className="w-5 h-5 text-nd-purple" />
-        AI Companion Settings
-      </Link>
 
       {/* Sign out */}
       <button

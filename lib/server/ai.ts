@@ -3,49 +3,27 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText, generateObject } from "ai";
 import { z } from "zod";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { AiProvider } from "@/lib/contract";
 
-const DEFAULT_MODELS: Record<AiProvider, string> = {
+type Provider = "anthropic" | "openai" | "google";
+
+const DEFAULT_MODELS: Record<Provider, string> = {
   anthropic: "claude-sonnet-4-20250514",
   openai: "gpt-4o-mini",
   google: "gemini-2.0-flash",
 };
 
-function createProvider(provider: AiProvider, apiKey?: string) {
+function createProvider(provider: Provider) {
   switch (provider) {
     case "anthropic":
-      return createAnthropic({
-        apiKey: apiKey || process.env.ANTHROPIC_API_KEY,
-      });
+      return createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     case "openai":
-      return createOpenAI({ apiKey: apiKey || process.env.OPENAI_API_KEY });
+      return createOpenAI({ apiKey: process.env.OPENAI_API_KEY });
     case "google":
-      return createGoogleGenerativeAI({
-        apiKey: apiKey || process.env.GOOGLE_GENERATIVE_AI_API_KEY,
-      });
+      return createGoogleGenerativeAI({ apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY });
   }
 }
 
-export async function resolveModel(
-  supabase: SupabaseClient,
-  userId?: string,
-) {
-  // User's own key takes priority when explicitly configured
-  if (userId) {
-    const { data } = await supabase
-      .from("ai_configs")
-      .select("provider, api_key")
-      .eq("user_id", userId)
-      .single();
-
-    if (data?.api_key) {
-      const p = createProvider(data.provider as AiProvider, data.api_key);
-      return p(DEFAULT_MODELS[data.provider as AiProvider]);
-    }
-  }
-
-  // System default: OpenAI first (hackathon primary key)
+export function resolveModel() {
   if (process.env.OPENAI_API_KEY) {
     return createProvider("openai")(DEFAULT_MODELS.openai);
   }
@@ -55,7 +33,6 @@ export async function resolveModel(
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return createProvider("google")(DEFAULT_MODELS.google);
   }
-
   return null;
 }
 
@@ -68,7 +45,7 @@ export const SYSTEM_PROMPTS = {
 
   dropComposer: `You are Novadrop's drop title writer. Given a few words about a deal or perk, generate a catchy, concise title (under 50 characters). Make it sound exciting and urgent.`,
 
-  fanCompanion: `You are Novadrop's AI companion at a music festival. A fan asks "What should I do?" — give ONE specific, fun suggestion based on their interests, available time, and what's happening now. Be enthusiastic but concise (2-3 sentences max). Mention a specific deal, challenge, or show by name when possible. Never be generic — reference real data.`,
+  experienceRecap: `You are Novadrop's festival storyteller. A fan asks for their festival story — write a fun, personal 2-3 sentence recap of their experience so far. Reference specific numbers (challenges done, deals claimed, points, tier). If they have food preferences, mention their taste. Be warm and celebratory, like a festival MC recapping someone's day. If they haven't done anything yet, encourage them to get started with something specific.`,
 };
 
 export const questStopSchema = z.object({

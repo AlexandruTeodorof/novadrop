@@ -18,7 +18,6 @@ import type {
   PartnerProfile,
   DensityMap,
   ZoneDensity,
-  AiSettings,
   NarratorLine,
   MatchedPartner,
   FoodSubcategory,
@@ -30,11 +29,9 @@ import type {
   IssueChallengeCodeReason,
   UpdateLocationReason,
   AnswerQuestStopReason,
-  SaveAiConfigReason,
   RunDensityCheckReason,
   InterestTag,
   TierName,
-  AiProvider,
 } from "@/lib/contract";
 import {
   resolveModel,
@@ -812,61 +809,6 @@ export async function answerQuestStop(
   };
 }
 
-export async function saveAiConfig(
-  provider: AiProvider,
-  apiKey: string,
-): Promise<ActionResult<AiSettings, SaveAiConfigReason>> {
-  const sb = await createClient();
-  const userId = await uid();
-  if (!userId) return { ok: false, error: "unknown" };
-
-  if (!["anthropic", "openai", "google"].includes(provider)) {
-    return { ok: false, error: "unsupported_provider" };
-  }
-
-  const { error } = await sb.from("ai_configs").upsert(
-    {
-      user_id: userId,
-      provider,
-      api_key: apiKey,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" },
-  );
-
-  if (error) return { ok: false, error: "unknown" };
-  return {
-    ok: true,
-    data: { provider, hasKey: true },
-  };
-}
-
-export async function getAiConfig(): Promise<ActionResult<AiSettings | null>> {
-  const sb = await createClient();
-  const userId = await uid();
-  if (!userId) return { ok: false, error: "unknown" };
-
-  const { data } = await sb
-    .from("ai_configs")
-    .select("provider")
-    .eq("user_id", userId)
-    .single();
-
-  if (!data) return { ok: true, data: null };
-  return {
-    ok: true,
-    data: { provider: data.provider as AiProvider, hasKey: true },
-  };
-}
-
-export async function deleteAiConfig(): Promise<ActionResult<null>> {
-  const sb = await createClient();
-  const userId = await uid();
-  if (!userId) return { ok: false, error: "unknown" };
-
-  await sb.from("ai_configs").delete().eq("user_id", userId);
-  return { ok: true, data: null };
-}
 
 export async function runDensityCheck(): Promise<
   ActionResult<
@@ -976,7 +918,7 @@ export async function runDensityCheck(): Promise<
   }
 
   // Use AI to generate quests
-  const model = await resolveModel(sb);
+  const model = resolveModel();
   let questsDispatched = 0;
 
   if (model) {
@@ -1049,8 +991,8 @@ export async function getAiAdvisorSuggestion(
   const userId = await uid();
   if (!userId) return { ok: false, error: "unknown" };
 
-  const model = await resolveModel(sb, userId);
-  if (!model) return { ok: true, data: "AI not available. Connect an API key in settings." };
+  const model = resolveModel();
+  if (!model) return { ok: true, data: "AI is not available right now." };
 
   // Get partner context
   const { data: partner } = await sb
@@ -1106,7 +1048,7 @@ export async function getNarratorLines(
 
   if (!events?.length) return { ok: true, data: [] };
 
-  const model = await resolveModel(sb, userId ?? undefined);
+  const model = resolveModel();
   if (!model) return { ok: true, data: [] };
 
   try {
@@ -1282,7 +1224,7 @@ export async function composeDropTitle(
   if (!partner) return { ok: false, error: "unknown" };
 
   const input = description.slice(0, 200);
-  const model = await resolveModel(sb, userId);
+  const model = resolveModel();
   if (!model) return { ok: true, data: input.slice(0, 40) };
 
   try {
@@ -1297,63 +1239,81 @@ export async function composeDropTitle(
   }
 }
 
-export async function getAiCompanionSuggestion(): Promise<ActionResult<string>> {
+export async function getExperienceRecap(): Promise<ActionResult<string>> {
   const sb = await createClient();
   const userId = await uid();
   if (!userId) return { ok: false, error: "unknown" };
 
-  const model = await resolveModel(sb, userId);
-  if (!model) return { ok: true, data: "Connect an AI key in Settings → AI to unlock your personal companion." };
+  const model = resolveModel();
+  if (!model) return { ok: true, data: "AI is not available right now." };
 
   const { data: fan } = await sb
     .from("fans")
-    .select("nickname, interests, points, tier")
+    .select("nickname, interests, points")
     .eq("id", userId)
     .single();
 
-  if (!fan) return { ok: true, data: "Sign in to get personalized suggestions!" };
+  if (!fan) return { ok: true, data: "Complete onboarding to get your festival story!" };
 
-  const { data: drops } = await sb
-    .from("drops")
-    .select("title, type, cap, claimed_count, starts_at, ends_at")
-    .gte("ends_at", new Date().toISOString())
-    .order("ends_at", { ascending: true })
-    .limit(5);
+  const { count: challengesDone } = await sb
+    .from("codes")
+    .select("id", { count: "exact", head: true })
+    .eq("fan_id", userId)
+    .not("challenge_id", "is", null)
+    .not("used_at", "is", null);
 
-  const { data: challenges } = await sb
-    .from("challenges")
-    .select("title, duration_min, points")
-    .limit(5);
+  const { count: dealsClaimed } = await sb
+    .from("codes")
+    .select("id", { count: "exact", head: true })
+    .eq("fan_id", userId)
+    .not("drop_id", "is", null)
+    .not("used_at", "is", null);
 
-  const { data: shows } = await sb
-    .from("shows")
-    .select("artist_name, stage, starts_at")
-    .gte("starts_at", new Date().toISOString())
-    .order("starts_at", { ascending: true })
-    .limit(3);
-
-  const interests = Array.isArray(fan.interests) ? (fan.interests as string[]).join(", ") : "general";
-  const foodPrefs = Array.isArray(fan.interests) ? fanFoodTags(fan.interests as string[]) : [];
-
-  const { data: foodPartners } = foodPrefs.length > 0
-    ? await sb.from("partners").select("name, food_tags").overlaps("food_tags", foodPrefs)
-    : { data: [] as { name: string; food_tags: string[] }[] };
-  const matchedVendors = (foodPartners ?? []).map((p) => `${p.name} (${(p.food_tags ?? []).join(", ")})`).join("; ");
+  const tier = tierOf(fan.points);
+  const interests = Array.isArray(fan.interests) ? (fan.interests as string[]) : [];
+  const foodPrefs = fanFoodTags(interests);
 
   try {
     const { text } = await generateText({
       model,
-      system: SYSTEM_PROMPTS.fanCompanion,
-      prompt: `Fan: ${fan.nickname ?? "Fan"} (${fan.tier} tier, ${fan.points} pts, interests: ${interests})${foodPrefs.length > 0 ? `\nFood preferences: ${foodPrefs.join(", ")}` : ""}${matchedVendors ? `\nMatching food vendors: ${matchedVendors}` : ""}
-Active deals: ${JSON.stringify(drops ?? [])}
-Available challenges: ${JSON.stringify(challenges ?? [])}
-Upcoming shows: ${JSON.stringify(shows ?? [])}
-Current time: ${new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit" })}`,
+      system: SYSTEM_PROMPTS.experienceRecap,
+      prompt: `Fan: ${fan.nickname ?? "Fan"}
+Tier: ${tier} (${fan.points} pts)
+Challenges completed: ${challengesDone ?? 0}
+Deals claimed: ${dealsClaimed ?? 0}
+Interests: ${interests.join(", ") || "none yet"}${foodPrefs.length > 0 ? `\nFood taste: ${foodPrefs.join(", ")}` : ""}`,
     });
     return { ok: true, data: text.trim() };
   } catch (e) {
-    console.error("AI companion error:", e);
-    return { ok: true, data: "Hmm, I couldn't think of anything right now. Try again in a moment!" };
+    console.error("Experience recap error:", e);
+    return { ok: true, data: "Couldn't write your story right now. Try again in a moment!" };
+  }
+}
+
+export async function getCrowdInsight(
+  zones: { zone: string; fanCount: number; isHotspot: boolean }[],
+): Promise<ActionResult<string>> {
+  const userId = await uid();
+  if (!userId) return { ok: false, error: "unknown" };
+
+  const model = resolveModel();
+  if (!model) return { ok: true, data: "" };
+
+  const safeZones = zones.slice(0, 10).map((z) => ({
+    zone: String(z.zone).slice(0, 30),
+    fanCount: Math.max(0, Math.round(Number(z.fanCount) || 0)),
+    isHotspot: Boolean(z.isHotspot),
+  }));
+
+  try {
+    const { text } = await generateText({
+      model,
+      system: SYSTEM_PROMPTS.narrator,
+      prompt: `Crowd density: ${JSON.stringify(safeZones)}. Write one short sentence describing the crowd situation for the venue operator.`,
+    });
+    return { ok: true, data: text.trim() };
+  } catch {
+    return { ok: true, data: "" };
   }
 }
 

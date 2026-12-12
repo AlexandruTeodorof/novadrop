@@ -24,7 +24,6 @@ async function clearAll() {
     "quest_stops",
     "quests",
     "ai_events",
-    "ai_configs",
     "zone_landmarks",
     "codes",
     "drops",

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut, Sparkles, Loader2 } from "lucide-react";
+import { LogOut, Sparkles, Loader2, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getAiAdvisorSuggestion } from "@/lib/server/actions";
 import type { PartnerDashboard, Drop } from "@/lib/contract";
@@ -223,6 +223,13 @@ export function DashboardClient({
           className="nd-btn nd-btn-secondary w-full text-base"
         >
           Issue challenge code
+        </Link>
+        <Link
+          href="/venue"
+          className="nd-btn nd-btn-ghost w-full text-base flex items-center justify-center gap-2"
+        >
+          <MapPin className="w-4 h-4" />
+          View venue
         </Link>
       </div>
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Zap, Target, Calendar, Music, Sparkles, Loader2, Utensils } from "lucide-react";
+import { Zap, Target, Calendar, Music, BookOpen, Loader2, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { getFeed, getAiCompanionSuggestion, getMatchedPartners } from "@/lib/server/actions";
+import { getFeed, getExperienceRecap, getMatchedPartners } from "@/lib/server/actions";
 import type { FanProfile, FeedData, Drop, DropCode, Challenge, MatchedPartner } from "@/lib/contract";
 import { DropAlert } from "./drop-alert";
 import { ClaimedModal } from "./claimed-modal";
@@ -54,8 +54,8 @@ export function FeedClient({
   const [claimedCode, setClaimedCode] = useState<DropCode | null>(null);
   const [tierUp, setTierUp] = useState<{ newTier: string; points: number } | null>(null);
   const [newDeals, setNewDeals] = useState(0);
-  const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
+  const [recap, setRecap] = useState<string | null>(null);
+  const [recapLoading, setRecapLoading] = useState(false);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [matchedPartners, setMatchedPartners] = useState<MatchedPartner[]>([]);
@@ -190,19 +190,19 @@ export function FeedClient({
           </div>
         )}
 
-        {/* AI Companion */}
+        {/* Experience Recap */}
         <div>
-          {aiSuggestion ? (
+          {recap ? (
             <div className="nd-card border border-nd-nova/30 bg-nd-nova/5 p-4">
               <div className="flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-nd-nova shrink-0 mt-0.5" />
+                <BookOpen className="w-5 h-5 text-nd-nova shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <p className="nd-label text-xs text-nd-nova mb-1">AI SUGGESTION</p>
-                  <p className="text-sm text-white leading-relaxed">{aiSuggestion}</p>
+                  <p className="nd-label text-xs text-nd-nova mb-1">YOUR STORY</p>
+                  <p className="text-sm text-white leading-relaxed">{recap}</p>
                 </div>
               </div>
               <button
-                onClick={() => setAiSuggestion(null)}
+                onClick={() => setRecap(null)}
                 className="nd-btn nd-btn-ghost nd-btn-small w-full mt-3 text-xs"
               >
                 Dismiss
@@ -211,25 +211,25 @@ export function FeedClient({
           ) : (
             <button
               onClick={async () => {
-                setAiLoading(true);
+                setRecapLoading(true);
                 try {
-                  const r = await getAiCompanionSuggestion();
-                  setAiSuggestion(r.ok ? r.data : "AI is not available right now.");
+                  const r = await getExperienceRecap();
+                  setRecap(r.ok ? r.data : "AI is not available right now.");
                 } catch {
-                  setAiSuggestion("Could not reach AI. Try again in a moment.");
+                  setRecap("Could not reach AI. Try again in a moment.");
                 }
-                setAiLoading(false);
+                setRecapLoading(false);
               }}
-              disabled={aiLoading}
+              disabled={recapLoading}
               className="nd-btn nd-btn-ghost w-full flex items-center justify-center gap-2 border border-nd-nova/20 bg-nd-nova/5"
             >
-              {aiLoading ? (
+              {recapLoading ? (
                 <Loader2 className="w-4 h-4 text-nd-nova animate-spin" />
               ) : (
-                <Sparkles className="w-4 h-4 text-nd-nova" />
+                <BookOpen className="w-4 h-4 text-nd-nova" />
               )}
               <span className="text-sm text-nd-nova font-medium">
-                {aiLoading ? "Thinking..." : "What should I do?"}
+                {recapLoading ? "Writing..." : "My Festival Story"}
               </span>
             </button>
           )}

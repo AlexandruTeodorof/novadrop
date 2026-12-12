@@ -2,9 +2,16 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Radio, Users, Zap, Star, Clock, Music, Activity, Send, Play } from "lucide-react";
-import { getVenueData, runDensityCheck } from "@/lib/server/actions";
+import { getVenueData, runDensityCheck, getCrowdInsight } from "@/lib/server/actions";
 import type { VenueData } from "@/lib/server/actions";
 import type { DensityMap } from "@/lib/contract";
+
+function densityColor(ratio: number): [number, number, number, number] {
+  if (ratio <= 0.5) {
+    return [ratio * 2, 1, 0.2, 1];
+  }
+  return [1, 1 - (ratio - 0.5) * 2, 0.2, 1];
+}
 
 type DemoStep = "idle" | "seeding" | "analyzing" | "detected" | "dispatching" | "done";
 
@@ -31,6 +38,7 @@ export function VenueClient() {
   const [questsDispatched, setQuestsDispatched] = useState<number | null>(null);
   const [densityLoading, setDensityLoading] = useState(false);
   const [densityError, setDensityError] = useState<string | null>(null);
+  const [crowdInsight, setCrowdInsight] = useState<string | null>(null);
   const [demoStep, setDemoStep] = useState<DemoStep>("idle");
   const [demoFansPlaced, setDemoFansPlaced] = useState(0);
   const [isDemoMode, setIsDemoMode] = useState(false);
@@ -52,12 +60,16 @@ export function VenueClient() {
   const handleDensityCheck = useCallback(async () => {
     setDensityLoading(true);
     setDensityError(null);
+    setCrowdInsight(null);
     setQuestsDispatched(null);
     try {
       const r = await runDensityCheck();
       if (r.ok) {
         setDensity(r.data.densityMap);
         setQuestsDispatched(r.data.questsDispatched);
+        getCrowdInsight(r.data.densityMap.zones).then((ir) => {
+          if (ir.ok && ir.data) setCrowdInsight(ir.data);
+        }).catch(() => {});
       } else {
         setDensityError(r.error === "no_data" ? "No fan location data yet" : "Sign in as a partner to run density checks");
       }
@@ -73,6 +85,7 @@ export function VenueClient() {
     setDensity(null);
     setQuestsDispatched(null);
     setDensityError(null);
+    setCrowdInsight(null);
 
     try {
       const demoKey = new URLSearchParams(window.location.search).get("demo") ?? "";
@@ -100,6 +113,9 @@ export function VenueClient() {
       }
 
       setDensity(r.data.densityMap);
+      getCrowdInsight(r.data.densityMap.zones).then((ir) => {
+        if (ir.ok && ir.data) setCrowdInsight(ir.data);
+      }).catch(() => {});
       setDemoStep("detected");
       await sleep(2000);
 
@@ -262,10 +278,31 @@ export function VenueClient() {
 
             {density && (
               <div className="space-y-3">
+                {/* Heatmap legend */}
+                <div className="flex items-center gap-3 mb-1">
+                  <span className="nd-small text-white/40">Density:</span>
+                  <div className="flex items-center gap-1">
+                    <span className="nd-small text-white/40">Low</span>
+                    <div className="w-24 h-2 rounded-full" style={{
+                      background: (() => {
+                        const stops = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+                          const [cr, cg, cb] = densityColor(r);
+                          return `rgb(${Math.round(cr * 255)},${Math.round(cg * 255)},${Math.round(cb * 255)})`;
+                        });
+                        return `linear-gradient(to right, ${stops.join(", ")})`;
+                      })(),
+                    }} />
+                    <span className="nd-small text-white/40">High</span>
+                  </div>
+                </div>
+
                 <div className="grid gap-2">
                   {density.zones.map((z) => {
                     const maxFans = Math.max(...density.zones.map((d) => d.fanCount), 1);
-                    const pct = Math.round((z.fanCount / maxFans) * 100);
+                    const ratio = z.fanCount / maxFans;
+                    const pct = Math.round(ratio * 100);
+                    const [r, g, b] = densityColor(ratio);
+                    const barColor = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
                     return (
                       <div key={z.zone} className="flex items-center gap-3">
                         <div className="w-28 shrink-0 flex items-center gap-2">
@@ -278,8 +315,8 @@ export function VenueClient() {
                         </div>
                         <div className="flex-1 h-5 bg-nd-meteor rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all duration-700 ${z.isHotspot ? "bg-nd-danger" : "bg-nd-purple/60"}`}
-                            style={{ width: `${pct}%` }}
+                            className="h-full rounded-full transition-all duration-700"
+                            style={{ width: `${pct}%`, backgroundColor: barColor }}
                           />
                         </div>
                         <span className="nd-numeric text-sm w-8 text-right">
@@ -289,6 +326,13 @@ export function VenueClient() {
                     );
                   })}
                 </div>
+
+                {/* AI crowd insight */}
+                {crowdInsight && (
+                  <div className="p-3 rounded-lg bg-nd-purple/10 border border-nd-purple/20">
+                    <p className="nd-small text-nd-purple">{crowdInsight}</p>
+                  </div>
+                )}
 
                 {questsDispatched !== null && (
                   <div className={`mt-3 p-3 rounded-lg text-center ${questsDispatched > 0 ? "bg-nd-success/10 border border-nd-success/30" : "bg-nd-meteor"}`}>
