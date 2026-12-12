@@ -57,12 +57,16 @@ function QRScannerModal({
       try {
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
+          { fps: 15, qrbox: undefined },
           (decoded) => {
-            const match = decoded.match(/[A-Z0-9]{3}-[A-Z0-9]{3}/);
+            const text = decoded.trim().toUpperCase();
+            const match = text.match(/[A-Z0-9]{3}-[A-Z0-9]{3}/);
             if (match) {
               scanner.stop().catch(() => {});
               onScanRef.current(match[0]);
+            } else if (/^[A-Z0-9]{6}$/.test(text)) {
+              scanner.stop().catch(() => {});
+              onScanRef.current(text.slice(0, 3) + "-" + text.slice(3));
             }
           },
           () => {},
