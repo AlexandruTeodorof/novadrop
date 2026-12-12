@@ -2,22 +2,22 @@
 
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import { ZoomIn, ZoomOut, LocateFixed } from "lucide-react";
+import { ZoomIn, ZoomOut, LocateFixed, MapPin } from "lucide-react";
 
 const ZONES = [
-  { id: "Z01", label: "MAIN ENTRANCE", x: 34.5, y: 16.1 },
-  { id: "Z02", label: "COMMERCIAL", x: 27.8, y: 20.1 },
-  { id: "Z03", label: "CENTRAL PLAZA", x: 34.5, y: 46.4 },
-  { id: "Z04", label: "MAIN STAGE", x: 18.8, y: 46.1 },
-  { id: "Z05", label: "ENTERTAINMENT", x: 55.3, y: 23.8 },
-  { id: "Z06", label: "EXPERIENCE", x: 54.5, y: 15.4 },
-  { id: "Z07", label: "DANCE DOME", x: 15.0, y: 23.1 },
-  { id: "Z08", label: "FOOD DISTRICT", x: 53.5, y: 45.4 },
-  { id: "Z09", label: "DISCOVERY", x: 53.2, y: 57.8 },
-  { id: "Z11", label: "GUEST SERVICES", x: 15.0, y: 15.4 },
-  { id: "Z13", label: "PROMENADE", x: 34.5, y: 68.4 },
-  { id: "Z14", label: "BEACH LOUNGE", x: 21.2, y: 73.1 },
-  { id: "Z15", label: "BEACH CLUB", x: 52.4, y: 73.1 },
+  { id: "Z01", label: "Main Entrance", x: 34.5, y: 16.1, icon: true },
+  { id: "Z02", label: "Commercial", x: 27.8, y: 20.1 },
+  { id: "Z03", label: "Central Plaza", x: 34.5, y: 46.4, icon: true },
+  { id: "Z04", label: "Main Stage", x: 18.8, y: 46.1, hot: true },
+  { id: "Z05", label: "Entertainment", x: 55.3, y: 23.8 },
+  { id: "Z06", label: "Experience", x: 54.5, y: 15.4 },
+  { id: "Z07", label: "Dance Dome", x: 15.0, y: 23.1, hot: true },
+  { id: "Z08", label: "Food District", x: 53.5, y: 45.4 },
+  { id: "Z09", label: "Discovery", x: 53.2, y: 57.8 },
+  { id: "Z11", label: "Guest Services", x: 15.0, y: 15.4 },
+  { id: "Z13", label: "Promenade", x: 34.5, y: 68.4 },
+  { id: "Z14", label: "Beach Lounge", x: 21.2, y: 73.1 },
+  { id: "Z15", label: "Beach Club", x: 52.4, y: 73.1, hot: true },
 ];
 
 const MIN_SCALE = 1;
@@ -112,35 +112,42 @@ export function MapClient() {
     setSelected(null);
   }, []);
 
+  const selectedZone = ZONES.find((z) => z.id === selected);
+
   return (
-    <div className="flex flex-col h-[calc(100dvh-72px)]">
+    <div className="flex flex-col h-[calc(100dvh-72px)] bg-[#050510]">
+      {/* Header */}
       <header className="px-4 pt-4 pb-2 flex items-center justify-between">
-        <h1 className="nd-h2 text-white">Venue Map</h1>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <MapPin className="w-5 h-5 text-nd-nova" />
+          <h1 className="text-lg font-bold text-white">Venue Map</h1>
+        </div>
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => handleZoom(0.5)}
-            className="p-2 rounded-lg bg-nd-meteor text-white/60 active:bg-nd-eclipse"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/8 border border-white/10 text-white/60 active:bg-white/15 transition-colors"
           >
-            <ZoomIn className="w-5 h-5" />
+            <ZoomIn className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleZoom(-0.5)}
-            className="p-2 rounded-lg bg-nd-meteor text-white/60 active:bg-nd-eclipse"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/8 border border-white/10 text-white/60 active:bg-white/15 transition-colors"
           >
-            <ZoomOut className="w-5 h-5" />
+            <ZoomOut className="w-4 h-4" />
           </button>
           <button
             onClick={resetView}
-            className="p-2 rounded-lg bg-nd-meteor text-white/60 active:bg-nd-eclipse"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/8 border border-white/10 text-white/60 active:bg-white/15 transition-colors"
           >
-            <LocateFixed className="w-5 h-5" />
+            <LocateFixed className="w-4 h-4" />
           </button>
         </div>
       </header>
 
+      {/* Map container */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-hidden relative touch-none"
+        className="flex-1 overflow-hidden relative touch-none mx-3 mb-2 rounded-2xl border border-white/8 bg-[#0a0a1a]"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -161,35 +168,82 @@ export function MapClient() {
             src="/map/venue.svg"
             alt="Novadrop venue map"
             fill
-            className="object-contain"
+            className="object-contain opacity-85"
             priority
           />
 
-          {/* Zone labels */}
-          {ZONES.map((zone) => (
-            <button
-              key={zone.id}
-              onClick={() => setSelected(selected === zone.id ? null : zone.id)}
-              className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
-              style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
-            >
-              <span
-                className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap transition-all ${
-                  selected === zone.id
-                    ? "bg-nd-nova text-white scale-125 shadow-lg shadow-nd-nova/40"
-                    : "bg-black/60 text-white/90 backdrop-blur-sm"
-                }`}
+          {/* Zone markers */}
+          {ZONES.map((zone) => {
+            const isSelected = selected === zone.id;
+            return (
+              <button
+                key={zone.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelected(isSelected ? null : zone.id);
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10 group"
+                style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
               >
-                {zone.label}
-              </span>
-            </button>
-          ))}
+                {/* Pin dot */}
+                <div className="flex flex-col items-center gap-0.5">
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full border-2 transition-all ${
+                      isSelected
+                        ? "bg-nd-nova border-nd-nova scale-150 shadow-[0_0_12px_rgba(255,92,168,0.6)]"
+                        : zone.hot
+                          ? "bg-nd-nova/80 border-nd-nova/60"
+                          : "bg-white/70 border-white/40"
+                    }`}
+                  />
+                  {/* Label */}
+                  <span
+                    className={`text-[8px] font-semibold tracking-wide whitespace-nowrap px-1.5 py-0.5 rounded transition-all leading-none ${
+                      isSelected
+                        ? "bg-nd-nova text-white shadow-lg shadow-nd-nova/30 scale-110"
+                        : "bg-black/70 text-white/80 backdrop-blur-sm group-hover:bg-black/90"
+                    }`}
+                  >
+                    {zone.label.toUpperCase()}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Zoom level indicator */}
+        {scale > 1 && (
+          <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm rounded-lg px-2 py-1 text-[10px] text-white/50 font-medium">
+            {scale.toFixed(1)}x
+          </div>
+        )}
       </div>
 
-      <p className="nd-small opacity-50 text-center py-2">
-        Demo — fictional partners and artists
-      </p>
+      {/* Selected zone detail card */}
+      {selectedZone ? (
+        <div className="mx-3 mb-2 p-3 rounded-xl bg-nd-meteor border border-white/8 flex items-center gap-3">
+          <div
+            className={`w-3 h-3 rounded-full shrink-0 ${
+              selectedZone.hot ? "bg-nd-nova shadow-[0_0_8px_rgba(255,92,168,0.5)]" : "bg-white/40"
+            }`}
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white">{selectedZone.label}</p>
+            <p className="text-[11px] text-white/40">{selectedZone.id}{selectedZone.hot ? " · Popular zone" : ""}</p>
+          </div>
+          <button
+            onClick={() => setSelected(null)}
+            className="text-[11px] text-white/40 px-2 py-1 rounded-lg hover:bg-white/5"
+          >
+            Close
+          </button>
+        </div>
+      ) : (
+        <p className="nd-small opacity-30 text-center py-2">
+          Tap a zone to see details
+        </p>
+      )}
     </div>
   );
 }
