@@ -18,16 +18,16 @@ export function LandingPage() {
         {/* Main CTA */}
         <div className="flex flex-col gap-4 w-full">
           <Link
-            href="/auth/sign-up"
+            href="/auth/login"
             className="nd-btn nd-btn-primary w-full text-base h-[52px]"
           >
-            JOIN THE FESTIVAL
+            SIGN IN
           </Link>
 
           <p className="nd-small text-center text-white/40">
-            Partner?{" "}
-            <Link href="/auth/login" className="text-nd-nova hover:text-nd-pulsar">
-              Sign in here
+            Don&apos;t have an account?{" "}
+            <Link href="/auth/sign-up" className="text-nd-nova hover:text-nd-pulsar">
+              Create account
             </Link>
           </p>
         </div>

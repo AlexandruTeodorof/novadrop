@@ -129,20 +129,12 @@ export function SignUpForm({
         </form>
       </div>
 
-      <div className="flex flex-col gap-2 text-center">
-        <p className="nd-small">
-          Already have an account?{" "}
-          <Link href="/auth/login" className="text-nd-nova hover:text-nd-pulsar">
-            Sign in
-          </Link>
-        </p>
-        <p className="nd-small text-white/30">
-          Partner?{" "}
-          <Link href="/auth/login" className="text-nd-nova hover:text-nd-pulsar">
-            Partner sign-in
-          </Link>
-        </p>
-      </div>
+      <p className="nd-small text-center">
+        Already have an account?{" "}
+        <Link href="/auth/login" className="text-nd-nova hover:text-nd-pulsar">
+          Sign in
+        </Link>
+      </p>
 
       <p className="nd-small text-center opacity-50">
         Demo &mdash; fictional partners and artists

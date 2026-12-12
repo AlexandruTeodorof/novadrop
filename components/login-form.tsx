@@ -47,7 +47,7 @@ export function LoginForm({
           priority
           className="h-10 w-auto"
         />
-        <p className="nd-small">Partner sign-in</p>
+        <p className="nd-small">Sign in to continue</p>
       </div>
 
       <div className="nd-card p-6">
@@ -60,7 +60,7 @@ export function LoginForm({
               <input
                 id="email"
                 type="email"
-                placeholder="you@company.com"
+                placeholder="you@example.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -95,9 +95,9 @@ export function LoginForm({
       </div>
 
       <p className="nd-small text-center">
-        Not a partner?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/auth/sign-up" className="text-nd-nova hover:text-nd-pulsar">
-          Join as a fan
+          Create account
         </Link>
       </p>
 
