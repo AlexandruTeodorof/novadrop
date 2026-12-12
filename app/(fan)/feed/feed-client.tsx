@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Zap, Target, Calendar, Music, Sparkles } from "lucide-react";
+import { Zap, Target, Calendar, Music, Sparkles, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -205,7 +205,11 @@ export function FeedClient({
               disabled={aiLoading}
               className="nd-btn nd-btn-ghost w-full flex items-center justify-center gap-2 border border-nd-nova/20 bg-nd-nova/5"
             >
-              <Sparkles className={`w-4 h-4 text-nd-nova ${aiLoading ? "animate-spin" : ""}`} />
+              {aiLoading ? (
+                <Loader2 className="w-4 h-4 text-nd-nova animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-nd-nova" />
+              )}
               <span className="text-sm text-nd-nova font-medium">
                 {aiLoading ? "Thinking..." : "What should I do?"}
               </span>

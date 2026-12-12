@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut, Sparkles } from "lucide-react";
+import { LogOut, Sparkles, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getAiAdvisorSuggestion } from "@/lib/server/actions";
 import type { PartnerDashboard, Drop } from "@/lib/contract";
@@ -100,9 +100,10 @@ function AdvisorSection() {
         <button
           onClick={handleAsk}
           disabled={loading || !question.trim()}
-          className="nd-btn nd-btn-primary px-4 text-sm shrink-0 disabled:opacity-50"
+          className="nd-btn nd-btn-primary px-4 text-sm shrink-0 disabled:opacity-50 flex items-center gap-1.5"
         >
-          {loading ? "…" : "Ask"}
+          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+          {loading ? "Thinking" : "Ask"}
         </button>
       </div>
       {answer && (
@@ -136,7 +137,9 @@ export function DashboardClient({
     0,
   );
 
+  const [signingOut, setSigningOut] = useState(false);
   const handleSignOut = async () => {
+    setSigningOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/auth/login");
@@ -226,9 +229,11 @@ export function DashboardClient({
       {/* Sign out */}
       <button
         onClick={handleSignOut}
-        className="flex items-center justify-center gap-2 py-3 nd-small opacity-50 hover:opacity-80 transition-opacity"
+        disabled={signingOut}
+        className="flex items-center justify-center gap-2 py-3 nd-small opacity-50 hover:opacity-80 transition-opacity disabled:opacity-30"
       >
-        <LogOut className="h-4 w-4" /> Sign out
+        {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+        {signingOut ? "Signing out..." : "Sign out"}
       </button>
 
     </div>

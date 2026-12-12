@@ -1,9 +1,8 @@
-import { Suspense } from "react";
 import { getFeed, getMyProfile } from "@/lib/server/actions";
 import { redirect } from "next/navigation";
 import { FeedClient } from "./feed-client";
 
-async function FeedLoader() {
+export default async function FeedPage() {
   const profile = await getMyProfile();
 
   if (!profile.ok) redirect("/");
@@ -14,12 +13,4 @@ async function FeedLoader() {
   if (!feed.ok) redirect("/");
 
   return <FeedClient fan={profile.data} feed={feed.data} />;
-}
-
-export default function FeedPage() {
-  return (
-    <Suspense fallback={<div className="px-4 pt-6"><p className="nd-small">Loading...</p></div>}>
-      <FeedLoader />
-    </Suspense>
-  );
 }

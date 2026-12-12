@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
-import { Zap } from "lucide-react";
+import { Zap, Loader2 } from "lucide-react";
 import { claimDrop } from "@/lib/server/actions";
 import type { Drop, DropCode, ClaimDropReason } from "@/lib/contract";
 
@@ -107,8 +107,9 @@ export function DropAlert({
             <button
               onClick={handleClaim}
               disabled={isPending || ended}
-              className="nd-btn nd-btn-primary flex-1"
+              className="nd-btn nd-btn-primary flex-1 flex items-center justify-center gap-2"
             >
+              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               {isPending ? "Claiming..." : "CLAIM NOW"}
             </button>
             <button

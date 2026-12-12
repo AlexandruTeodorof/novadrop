@@ -1315,11 +1315,13 @@ export async function getAiCompanionSuggestion(): Promise<ActionResult<string>> 
     .order("starts_at", { ascending: true })
     .limit(3);
 
+  const interests = Array.isArray(fan.interests) ? (fan.interests as string[]).join(", ") : "general";
+
   try {
     const { text } = await generateText({
       model,
       system: SYSTEM_PROMPTS.fanCompanion,
-      prompt: `Fan: ${fan.nickname} (${fan.tier} tier, ${fan.points} pts, interests: ${(fan.interests as string[]).join(", ")})
+      prompt: `Fan: ${fan.nickname ?? "Fan"} (${fan.tier} tier, ${fan.points} pts, interests: ${interests})
 Active deals: ${JSON.stringify(drops ?? [])}
 Available challenges: ${JSON.stringify(challenges ?? [])}
 Upcoming shows: ${JSON.stringify(shows ?? [])}
