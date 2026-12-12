@@ -1,6 +1,6 @@
 # HACKSTAGE 2026 — Handoff v05: Current State
 
-**Version:** v05 | **Written:** 12 Dec 2026, 23:30 | **Team:** Alex + Lucian
+**Version:** v05.1 | **Updated:** 13 Dec 2026, 01:00 | **Team:** Alex + Lucian
 **Status:** Built and deployed. Live at production.
 **Previous versions:** v02 (build plan, pre-event), v04 (11 Dec). This document replaces all prior handoffs as the source of truth for what exists now.
 **Read with:** `docs/design.md` (approved design doc), `docs/handoff.md` (original v02 build plan and product rules — §3 product rules still apply).
@@ -296,6 +296,26 @@ Clears fan data, resets Ana to 940 points, removes launched drops (restores dail
 | Anthropic API has no credits | Low | Fallback only; OpenAI is primary and funded |
 | `getAiAdvisorSuggestion` still in code | Low | Legacy function, no UI references it. Can be removed |
 | `OPENAI_API_KEY` on Vercel is production-only | Low | Preview/development don't have it; AI fails on preview deploys |
+
+### HACKSTAGE compliance fixes applied (v05.1)
+
+Ran a full rules compliance audit against Art. 5.2, 5.5, 9.1, 9.2 and the submission checklist in §11. Five fixes committed in `288a8aa`:
+
+| Fix | Rule | What changed |
+|---|---|---|
+| README AI disclosure updated | Art. 9.2 / submission | Removed stale BYOK mention, updated Partner Advisor → Event Pulse, added Experience Recap, added missing libraries (qrcode.react, html5-qrcode, model-viewer, playwright) |
+| Real brand name removed | Art. 9.1 | Replaced "NOVABEACH" with generic text in `map-client.tsx` zone info |
+| NOVABEACH/ folder removed from git | Repo hygiene | 67 MB of research/design assets untracked, added to `.gitignore`. Files remain on disk |
+| Demo footer added to /map | CLAUDE.md working rule | "Demo — fictional partners and artists" now on every screen including the 3D map |
+| AI keys added to .env.example | Submission | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` documented |
+
+**Verified clean:**
+- No real venue/brand names in app code
+- No secrets in client code or git history
+- Demo footer on all fan, partner, auth, and map screens
+- AI-generated text labeled in UI ("YOUR STORY", "AI INSIGHT", "AI-SUGGESTED")
+- Service role key used only in demo routes
+- All `.env` files gitignored
 
 ### Post-hackathon cleanup (from memory)
 
