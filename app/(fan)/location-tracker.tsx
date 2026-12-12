@@ -24,7 +24,7 @@ export function LocationTracker() {
       const now = Date.now();
       if (now - lastSent.current < SEND_INTERVAL_MS) return;
       lastSent.current = now;
-      updateFanLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+      updateFanLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy).catch(() => {});
     }
 
     function onError(err: GeolocationPositionError) {
