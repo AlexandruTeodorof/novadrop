@@ -57,6 +57,7 @@ export function FeedClient({
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [activeChallenge, setActiveChallenge] = useState<Challenge | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const refreshFeed = useCallback(async () => {
     const result = await getFeed();
@@ -341,7 +342,7 @@ export function FeedClient({
         {feed.schedule.length > 0 && (() => {
           const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
           const days = feed.schedule.map((d) => d.date).sort();
-          const activeDay = days.includes(today) ? today : days[0];
+          const activeDay = selectedDay && days.includes(selectedDay) ? selectedDay : (days.includes(today) ? today : days[0]);
           const dayShows = feed.schedule.find((d) => d.date === activeDay)?.shows ?? [];
           const picked = new Set(fan.pickedShowIds);
           const sorted = [...dayShows].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
@@ -364,10 +365,7 @@ export function FeedClient({
                       return (
                         <button
                           key={d}
-                          onClick={() => {
-                            const el = document.querySelector(`[data-day="${d}"]`);
-                            el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                          }}
+                          onClick={() => setSelectedDay(d)}
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                             d === activeDay
                               ? "bg-nd-nova/15 text-nd-nova border border-nd-nova/30"
@@ -382,7 +380,7 @@ export function FeedClient({
                 )}
               </div>
 
-              <div data-day={activeDay} className="space-y-2">
+              <div className="space-y-2">
                 {pickedShows.length > 0 && (
                   <p className="text-[11px] text-nd-nova/60 uppercase tracking-wider font-semibold">My picks</p>
                 )}
@@ -498,7 +496,14 @@ export function FeedClient({
       {activeChallenge && (
         <ChallengeSheet
           challenge={activeChallenge}
-          onClose={() => setActiveChallenge(null)}
+          onClose={() => {
+            setActiveChallenge(null);
+            refreshFeed();
+          }}
+          onComplete={(points, tierChanged, newTier) => {
+            if (tierChanged) setTierUp({ newTier, points });
+            refreshFeed();
+          }}
         />
       )}
     </div>

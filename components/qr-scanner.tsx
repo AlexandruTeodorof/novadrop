@@ -38,6 +38,8 @@ function QRScannerModal({
   const scannerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const scannerInstanceRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
+  const onScanRef = useRef(onScan);
+  onScanRef.current = onScan;
 
   useEffect(() => {
     let mounted = true;
@@ -60,7 +62,7 @@ function QRScannerModal({
             const match = decoded.match(/[A-Z0-9]{3}-[A-Z0-9]{3}/);
             if (match) {
               scanner.stop().catch(() => {});
-              onScan(match[0]);
+              onScanRef.current(match[0]);
             }
           },
           () => {},
@@ -74,7 +76,7 @@ function QRScannerModal({
       mounted = false;
       scannerInstanceRef.current?.stop().catch(() => {});
     };
-  }, [onScan]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center animate-fade-in">

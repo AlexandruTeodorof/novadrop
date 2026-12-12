@@ -261,10 +261,20 @@ export async function getFeed(): Promise<ActionResult<FeedData>> {
     .gte("ends_at", new Date().toISOString())
     .order("starts_at", { ascending: false });
 
-  const activeDrops: Drop[] = (drops ?? []).map((d) => {
-    const p = (d as Record<string, unknown> & { partners: { name: string; zone: string } }).partners;
-    return mapDrop(d as Record<string, unknown>, p?.name ?? "", p?.zone ?? "");
-  });
+  // Exclude drops the fan already claimed
+  const { data: myCodes } = await sb
+    .from("codes")
+    .select("drop_id")
+    .eq("fan_id", userId)
+    .not("drop_id", "is", null);
+  const claimedDropIds = new Set((myCodes ?? []).map((c) => c.drop_id));
+
+  const activeDrops: Drop[] = (drops ?? [])
+    .filter((d) => !claimedDropIds.has((d as Record<string, unknown>).id as string))
+    .map((d) => {
+      const p = (d as Record<string, unknown> & { partners: { name: string; zone: string } }).partners;
+      return mapDrop(d as Record<string, unknown>, p?.name ?? "", p?.zone ?? "");
+    });
 
   // Challenges
   const { data: challenges } = await sb

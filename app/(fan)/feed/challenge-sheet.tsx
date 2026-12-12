@@ -1,20 +1,29 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Target, Clock, Star, Loader2, CheckCircle2, Navigation } from "lucide-react";
+import { Target, Clock, Star, Loader2, CheckCircle2, Navigation, Ticket, AlertTriangle } from "lucide-react";
+import { redeemChallengeCode } from "@/lib/server/actions";
+import { QRScanButton } from "@/components/qr-scanner";
 import type { Challenge } from "@/lib/contract";
 
 export function ChallengeSheet({
   challenge,
   onClose,
+  onComplete,
 }: {
   challenge: Challenge;
   onClose: () => void;
+  onComplete?: (points: number, tierChanged: boolean, newTier: string) => void;
 }) {
   const router = useRouter();
-  const [state, setState] = useState<"ready" | "active" | "done">("ready");
+  const [state, setState] = useState<"ready" | "active" | "done" | "redeemed">("ready");
   const [elapsed, setElapsed] = useState(0);
+  const [digits, setDigits] = useState(["", "", "", "", "", ""]);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [isPending, startTransition] = useTransition();
+  const [redeemError, setRedeemError] = useState<string | null>(null);
+  const [redeemResult, setRedeemResult] = useState<{ points: number; newTier: string; tierChanged: boolean } | null>(null);
 
   useEffect(() => {
     if (state !== "active") return;
@@ -122,13 +131,97 @@ export function ChallengeSheet({
               onClick={() => setState("done")}
               className="nd-btn nd-btn-primary w-full bg-nd-gold hover:bg-nd-gold/90 border-nd-gold flex items-center justify-center gap-2"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              MARK COMPLETE
+              <Ticket className="w-4 h-4" />
+              I HAVE A CODE
             </button>
           </div>
         )}
 
         {state === "done" && (
+          <div className="space-y-4">
+            <p className="text-sm text-white/60 text-center">
+              Enter the code from {challenge.partnerName}
+            </p>
+
+            <div className="flex items-center justify-center gap-1">
+              {digits.map((d, i) => (
+                <div key={i} className="flex items-center">
+                  <input
+                    ref={(el) => { inputRefs.current[i] = el; }}
+                    type="text"
+                    inputMode="text"
+                    maxLength={1}
+                    value={d}
+                    onChange={(e) => {
+                      const char = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-1);
+                      const next = [...digits];
+                      next[i] = char;
+                      setDigits(next);
+                      setRedeemError(null);
+                      if (char && i < 5) inputRefs.current[i + 1]?.focus();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Backspace" && !digits[i] && i > 0) {
+                        inputRefs.current[i - 1]?.focus();
+                      }
+                    }}
+                    className="nd-code-input"
+                  />
+                  {i === 2 && (
+                    <span className="text-2xl text-white/30 mx-1.5 font-bold">-</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <button
+              disabled={isPending || digits.join("").length < 6}
+              onClick={() => {
+                const codeStr = digits.slice(0, 3).join("") + "-" + digits.slice(3).join("");
+                setRedeemError(null);
+                startTransition(async () => {
+                  const res = await redeemChallengeCode(codeStr);
+                  if (res.ok) {
+                    setRedeemResult(res.data);
+                    setState("redeemed");
+                    onComplete?.(res.data.points, res.data.tierChanged, res.data.newTier);
+                  } else {
+                    const msgs: Record<string, string> = {
+                      invalid: "Invalid code. Check and try again.",
+                      expired: "Code expired",
+                      already_used: "Code already used",
+                      too_many_tries: "Too many tries, wait a moment",
+                    };
+                    setRedeemError(msgs[res.error] ?? "Something went wrong");
+                  }
+                });
+              }}
+              className="nd-btn nd-btn-primary w-full bg-nd-gold hover:bg-nd-gold/90 border-nd-gold"
+            >
+              {isPending ? "Checking..." : "REDEEM CODE"}
+            </button>
+
+            <QRScanButton
+              onScan={(code) => {
+                const chars = code.replace("-", "").split("");
+                setDigits(chars.slice(0, 6).map((c) => c.toUpperCase()));
+              }}
+            />
+
+            {redeemError && (
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-nd-danger shrink-0" />
+                <p className="text-sm text-nd-danger">{redeemError}</p>
+              </div>
+            )}
+
+            <button onClick={() => setState("active")} className="nd-btn nd-btn-ghost w-full text-sm">
+              Back
+            </button>
+          </div>
+        )}
+
+        {state === "redeemed" && redeemResult && (
           <div className="text-center space-y-4">
             <div className="flex justify-center">
               <div className="w-16 h-16 rounded-full bg-nd-gold/20 border-2 border-nd-gold flex items-center justify-center">
@@ -137,11 +230,13 @@ export function ChallengeSheet({
             </div>
             <div>
               <p className="text-lg font-bold text-nd-gold">Challenge Complete!</p>
-              <p className="nd-small mt-1">
-                Show this screen to the partner to get your code scanned
-              </p>
+              {redeemResult.tierChanged && (
+                <p className="nd-small mt-1 text-nd-gold">
+                  New tier: {redeemResult.newTier}!
+                </p>
+              )}
             </div>
-            <p className="nd-display text-[36px] text-nd-gold">+{challenge.points} pts</p>
+            <p className="nd-display text-[36px] text-nd-gold">+{redeemResult.points} pts</p>
             <button onClick={onClose} className="nd-btn nd-btn-ghost w-full">
               Back to feed
             </button>
