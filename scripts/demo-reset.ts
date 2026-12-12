@@ -91,11 +91,28 @@ const ZONE_LANDMARKS = [
 ];
 
 const SHOWS = [
+  // Dec 12 — Day 1
   { artist_name: "Neon Pulse", stage: "Main Stage", starts_at: "2026-12-12T14:00:00+02:00" },
-  { artist_name: "Echo Valley", stage: "Main Stage", starts_at: "2026-12-12T16:00:00+02:00" },
   { artist_name: "Drift Theory", stage: "Dance Dome", starts_at: "2026-12-12T15:00:00+02:00" },
+  { artist_name: "Echo Valley", stage: "Main Stage", starts_at: "2026-12-12T16:00:00+02:00" },
   { artist_name: "Copper Wire", stage: "Music Alley", starts_at: "2026-12-12T17:00:00+02:00" },
+  { artist_name: "Luna Ray", stage: "Beach Club", starts_at: "2026-12-12T17:30:00+02:00" },
   { artist_name: "Glass Animals Tribute", stage: "Main Stage", starts_at: "2026-12-12T19:00:00+02:00" },
+  { artist_name: "Velvet Storm", stage: "Dance Dome", starts_at: "2026-12-12T20:00:00+02:00" },
+  { artist_name: "Midnight Circuit", stage: "Main Stage", starts_at: "2026-12-12T21:30:00+02:00" },
+  { artist_name: "Cosmic Drift", stage: "Beach Club", starts_at: "2026-12-12T22:00:00+02:00" },
+  // Dec 13 — Day 2
+  { artist_name: "Solar Flare", stage: "Main Stage", starts_at: "2026-12-13T12:00:00+02:00" },
+  { artist_name: "Amber Haze", stage: "Dance Dome", starts_at: "2026-12-13T13:00:00+02:00" },
+  { artist_name: "The Wavelengths", stage: "Music Alley", starts_at: "2026-12-13T14:00:00+02:00" },
+  { artist_name: "Neon Pulse", stage: "Main Stage", starts_at: "2026-12-13T15:00:00+02:00" },
+  { artist_name: "Crystal Method Tribute", stage: "Dance Dome", starts_at: "2026-12-13T16:00:00+02:00" },
+  { artist_name: "Drift Theory", stage: "Beach Club", starts_at: "2026-12-13T16:30:00+02:00" },
+  { artist_name: "Echo Valley", stage: "Main Stage", starts_at: "2026-12-13T18:00:00+02:00" },
+  { artist_name: "Velvet Storm", stage: "Dance Dome", starts_at: "2026-12-13T19:00:00+02:00" },
+  { artist_name: "Copper Wire", stage: "Music Alley", starts_at: "2026-12-13T19:30:00+02:00" },
+  { artist_name: "Midnight Circuit", stage: "Main Stage", starts_at: "2026-12-13T21:00:00+02:00" },
+  { artist_name: "Luna Ray", stage: "Beach Club", starts_at: "2026-12-13T22:00:00+02:00" },
 ];
 
 const FANS = [
