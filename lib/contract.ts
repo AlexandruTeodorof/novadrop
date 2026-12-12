@@ -45,7 +45,24 @@ export type LaunchDropReason =
 
 export type IssueChallengeCodeReason = "not_yours" | "unknown";
 
+export type UpdateLocationReason = "permission_denied" | "unknown";
+export type AnswerQuestStopReason =
+  | "not_found"
+  | "already_answered"
+  | "expired"
+  | "wrong_quest"
+  | "unknown";
+export type SaveAiConfigReason =
+  | "invalid_key"
+  | "unsupported_provider"
+  | "unknown";
+export type RunDensityCheckReason = "no_data" | "unknown";
+
 // --- Shared data shapes ---
+
+export type ChallengeSize = "big" | "small";
+export type QuestStatus = "active" | "completed" | "expired";
+export type AiProvider = "anthropic" | "openai" | "google";
 
 export type InterestTag = "music" | "food" | "family" | "friends";
 
@@ -90,6 +107,9 @@ export interface Challenge {
   tags: InterestTag[];
   durationMin: number;
   points: number;
+  size: ChallengeSize;
+  maxParticipants: number | null;
+  spectatorCount: number;
 }
 
 export interface Drop {
@@ -135,6 +155,59 @@ export interface FeedData {
   challenges: Challenge[];
   activeDrops: Drop[];
   schedule: FestivalDay[];
+  activeQuest: Quest | null;
+  densityMap: DensityMap | null;
+}
+
+export interface Quest {
+  id: string;
+  fanId: string;
+  status: QuestStatus;
+  createdAt: string;
+  expiresAt: string;
+  points: number;
+  stops: QuestStop[];
+}
+
+// Client-safe: correctOption is never sent to the fan
+export interface QuestStop {
+  id: string;
+  questId: string;
+  stopOrder: number;
+  zone: string;
+  question: string;
+  options: string[];
+  answeredAt: string | null;
+  fanAnswer: number | null;
+  isCorrect: boolean | null; // set after answering, server compares against stored correctOption
+}
+
+// Server-only: includes correctOption for grading
+export interface QuestStopFull extends QuestStop {
+  correctOption: number;
+}
+
+export interface AiSettings {
+  provider: AiProvider;
+  hasKey: boolean;
+}
+
+export interface ZoneDensity {
+  zone: string;
+  partnerName: string;
+  fanCount: number;
+  isHotspot: boolean;
+}
+
+export interface DensityMap {
+  zones: ZoneDensity[];
+  threshold: number;
+  timestamp: string;
+}
+
+export interface NarratorLine {
+  text: string;
+  timestamp: string;
 }
 
 export interface PartnerDashboard {
