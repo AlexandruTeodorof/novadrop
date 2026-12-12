@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 import Link from "next/link";
 
 export function LandingPage() {
@@ -26,17 +27,15 @@ export function LandingPage() {
   return (
     <main className="min-h-dvh nd-nebula flex flex-col items-center justify-center px-6">
       <div className="flex flex-col items-center gap-10 max-w-[430px] w-full">
-        {/* Brand mark */}
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl nd-gradient-nova flex items-center justify-center">
-            <span className="text-white text-3xl font-black">N</span>
-          </div>
-          <h1 className="nd-display text-white">Novadrop</h1>
-          <p className="nd-body text-white/60 text-center">
-            Catch drops. Complete quests.<br />
-            Own the festival.
-          </p>
-        </div>
+        {/* Brand logo with tagline */}
+        <Image
+          src="/brand/novadrop-logo-tagline_white-pink.png"
+          alt="Novadrop — The Festival Experience App"
+          width={360}
+          height={180}
+          priority
+          className="w-full max-w-[320px] h-auto"
+        />
 
         {/* Actions */}
         <div className="flex flex-col gap-3 w-full">

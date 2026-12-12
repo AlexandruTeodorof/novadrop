@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -49,13 +50,15 @@ export function SignUpForm({
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {/* Header */}
-      <div className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="w-8 h-8 rounded-lg nd-gradient-nova flex items-center justify-center">
-            <span className="text-white text-sm font-black">N</span>
-          </div>
-          <span className="nd-h1 text-white">Novadrop</span>
-        </div>
+      <div className="flex flex-col items-center gap-3">
+        <Image
+          src="/brand/novadrop-logo_white-pink.svg"
+          alt="Novadrop"
+          width={180}
+          height={48}
+          priority
+          className="h-10 w-auto"
+        />
         <p className="nd-small">Create a partner account</p>
       </div>
 

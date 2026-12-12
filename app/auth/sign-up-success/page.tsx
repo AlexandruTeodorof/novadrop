@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Page() {
@@ -5,13 +6,15 @@ export default function Page() {
     <div className="flex min-h-svh w-full items-center justify-center nd-nebula p-6">
       <div className="w-full max-w-sm">
         <div className="flex flex-col gap-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg nd-gradient-nova flex items-center justify-center">
-                <span className="text-white text-sm font-black">N</span>
-              </div>
-              <span className="nd-h1 text-white">Novadrop</span>
-            </div>
+          <div className="flex justify-center">
+            <Image
+              src="/brand/novadrop-logo_white-pink.svg"
+              alt="Novadrop"
+              width={180}
+              height={48}
+              priority
+              className="h-10 w-auto"
+            />
           </div>
           <div className="nd-card p-6 text-center">
             <h2 className="nd-h2 text-white mb-2">Check your email</h2>
