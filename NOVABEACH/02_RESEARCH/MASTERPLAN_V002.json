@@ -1,0 +1,3868 @@
+{
+  "schema_version": "1.0",
+  "project": "NOVADROP",
+  "revision": "V002",
+  "task_id": "MAP-001.1",
+  "concept": "A — Coastal Boulevard / Compact Edition",
+  "status": "CONCEPTUAL_DRAFT_FOR_VISUAL_APPROVAL",
+  "purpose": "Metric conceptual 2D masterplan reinterpreting supplied Masterplan V04 aerial reference; not a surveyed, construction, safety or capacity plan. No 3D model included.",
+  "coordinate_system": {
+    "units": "metres",
+    "scale": "1:1",
+    "origin": "southwest corner of festival site at waterfront land edge",
+    "x_positive": "east",
+    "y_positive": "north (inland)",
+    "z_positive": "up",
+    "ground_z_m": 0,
+    "polygon_rule": "Vertices are [x,y], implicit closed ring, counterclockwise unless noted. SVG flips Y for display."
+  },
+  "site": {
+    "width_m": 240,
+    "depth_m": 180,
+    "area_m2": 43200,
+    "boundary": [
+      [
+        0,
+        0
+      ],
+      [
+        240,
+        0
+      ],
+      [
+        240,
+        180
+      ],
+      [
+        0,
+        180
+      ]
+    ],
+    "context_bounds_m": [
+      0,
+      -70,
+      240,
+      180
+    ],
+    "dimensions_status": "proposed conceptual dimensions; beach and sea excluded from site area"
+  },
+  "terrain": [
+    {
+      "id": "LAND",
+      "name": "Festival site",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          180
+        ],
+        [
+          0,
+          180
+        ]
+      ],
+      "color": "#f4eddd"
+    },
+    {
+      "id": "BEACH",
+      "name": "Sandy beach",
+      "polygon": [
+        [
+          0,
+          -40
+        ],
+        [
+          240,
+          -40
+        ],
+        [
+          240,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#eedbb5"
+    },
+    {
+      "id": "SEA",
+      "name": "Sea / visual context",
+      "polygon": [
+        [
+          0,
+          -70
+        ],
+        [
+          240,
+          -70
+        ],
+        [
+          240,
+          -40
+        ],
+        [
+          0,
+          -40
+        ]
+      ],
+      "color": "#69b8c2"
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z01",
+      "name": "Main Entrance",
+      "short_label": "MAIN ENTRANCE",
+      "polygons": [
+        [
+          [
+            97,
+            157
+          ],
+          [
+            143,
+            157
+          ],
+          [
+            143,
+            180
+          ],
+          [
+            97,
+            180
+          ]
+        ]
+      ],
+      "color": "#c4cbd0",
+      "label_xy_m": [
+        120,
+        163
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z02",
+      "name": "Commercial Boulevard",
+      "short_label": "COMMERCIAL",
+      "polygons": [
+        [
+          [
+            81,
+            84
+          ],
+          [
+            108,
+            84
+          ],
+          [
+            108,
+            155
+          ],
+          [
+            81,
+            155
+          ]
+        ],
+        [
+          [
+            132,
+            84
+          ],
+          [
+            157,
+            84
+          ],
+          [
+            157,
+            155
+          ],
+          [
+            132,
+            155
+          ]
+        ]
+      ],
+      "color": "#edcb9b",
+      "label_xy_m": [
+        94,
+        151
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z03",
+      "name": "Central Plaza",
+      "short_label": "CENTRAL PLAZA",
+      "polygons": [
+        [
+          [
+            97,
+            28
+          ],
+          [
+            149,
+            28
+          ],
+          [
+            149,
+            78
+          ],
+          [
+            97,
+            78
+          ]
+        ]
+      ],
+      "color": "#e5d7b6",
+      "label_xy_m": [
+        120,
+        72
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z04",
+      "name": "Main Stage & Arena",
+      "short_label": "MAIN STAGE",
+      "polygons": [
+        [
+          [
+            20,
+            14
+          ],
+          [
+            91,
+            14
+          ],
+          [
+            91,
+            78
+          ],
+          [
+            20,
+            78
+          ]
+        ]
+      ],
+      "color": "#c2c6e0",
+      "label_xy_m": [
+        59,
+        73
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z05",
+      "name": "Entertainment Park",
+      "short_label": "ENTERTAINMENT",
+      "polygons": [
+        [
+          [
+            168,
+            102
+          ],
+          [
+            232,
+            102
+          ],
+          [
+            232,
+            144
+          ],
+          [
+            168,
+            144
+          ]
+        ]
+      ],
+      "color": "#e5bfcf",
+      "label_xy_m": [
+        201,
+        140
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z06",
+      "name": "Experience District",
+      "short_label": "EXPERIENCE",
+      "polygons": [
+        [
+          [
+            165,
+            148
+          ],
+          [
+            232,
+            148
+          ],
+          [
+            232,
+            168
+          ],
+          [
+            165,
+            168
+          ]
+        ]
+      ],
+      "color": "#c8d7e5",
+      "label_xy_m": [
+        198,
+        165
+      ],
+      "priority": "P1"
+    },
+    {
+      "id": "Z07",
+      "name": "Dance Dome / Urban Culture",
+      "short_label": "DANCE DOME",
+      "polygons": [
+        [
+          [
+            15,
+            110
+          ],
+          [
+            73,
+            110
+          ],
+          [
+            73,
+            145
+          ],
+          [
+            15,
+            145
+          ]
+        ]
+      ],
+      "color": "#d6c5e1",
+      "label_xy_m": [
+        44,
+        142
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z08",
+      "name": "Food District / Forno",
+      "short_label": "FOOD DISTRICT",
+      "polygons": [
+        [
+          [
+            155,
+            48
+          ],
+          [
+            232,
+            48
+          ],
+          [
+            232,
+            78
+          ],
+          [
+            155,
+            78
+          ]
+        ]
+      ],
+      "color": "#ecc9a8",
+      "label_xy_m": [
+        194,
+        75
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z09",
+      "name": "Discovery Garden",
+      "short_label": "DISCOVERY GARDEN",
+      "polygons": [
+        [
+          [
+            155,
+            14
+          ],
+          [
+            232,
+            14
+          ],
+          [
+            232,
+            42
+          ],
+          [
+            155,
+            42
+          ]
+        ]
+      ],
+      "color": "#c6d6a8",
+      "label_xy_m": [
+        193,
+        38
+      ],
+      "priority": "P1"
+    },
+    {
+      "id": "Z10",
+      "name": "Sanitary & Hygiene Hub",
+      "short_label": "WC WEST",
+      "polygons": [
+        [
+          [
+            12,
+            83
+          ],
+          [
+            32,
+            83
+          ],
+          [
+            32,
+            101
+          ],
+          [
+            12,
+            101
+          ]
+        ],
+        [
+          [
+            216,
+            83
+          ],
+          [
+            232,
+            83
+          ],
+          [
+            232,
+            101
+          ],
+          [
+            216,
+            101
+          ]
+        ]
+      ],
+      "color": "#a9d8db",
+      "label_xy_m": [
+        22,
+        98
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z11",
+      "name": "Guest Services",
+      "short_label": "GUEST SERVICES",
+      "polygons": [
+        [
+          [
+            15,
+            149
+          ],
+          [
+            73,
+            149
+          ],
+          [
+            73,
+            168
+          ],
+          [
+            15,
+            168
+          ]
+        ]
+      ],
+      "color": "#bedbd5",
+      "label_xy_m": [
+        44,
+        165
+      ],
+      "priority": "P1"
+    },
+    {
+      "id": "Z12",
+      "name": "Technical & Logistics",
+      "short_label": "BACKSTAGE",
+      "polygons": [
+        [
+          [
+            9,
+            14
+          ],
+          [
+            19,
+            14
+          ],
+          [
+            19,
+            78
+          ],
+          [
+            9,
+            78
+          ]
+        ]
+      ],
+      "color": "#c6c7cb",
+      "label_xy_m": [
+        14,
+        74
+      ],
+      "priority": "P1"
+    },
+    {
+      "id": "Z13",
+      "name": "Seaside Promenade",
+      "short_label": "SEASIDE PROMENADE",
+      "polygons": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            0
+          ],
+          [
+            240,
+            12
+          ],
+          [
+            0,
+            12
+          ]
+        ]
+      ],
+      "color": "#e2d4b8",
+      "label_xy_m": [
+        120,
+        6
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z14",
+      "name": "Beach & Lounge",
+      "short_label": "BEACH LOUNGE",
+      "polygons": [
+        [
+          [
+            24,
+            -29
+          ],
+          [
+            112,
+            -29
+          ],
+          [
+            112,
+            -5
+          ],
+          [
+            24,
+            -5
+          ]
+        ]
+      ],
+      "color": "#f0d7a1",
+      "label_xy_m": [
+        68,
+        -8
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "Z15",
+      "name": "Beach Club",
+      "short_label": "BEACH CLUB",
+      "polygons": [
+        [
+          [
+            160,
+            -29
+          ],
+          [
+            219,
+            -29
+          ],
+          [
+            219,
+            -5
+          ],
+          [
+            160,
+            -5
+          ]
+        ]
+      ],
+      "color": "#f1c59c",
+      "label_xy_m": [
+        190,
+        -8
+      ],
+      "priority": "P1"
+    }
+  ],
+  "paths": [
+    {
+      "id": "P01",
+      "name": "Main Boulevard",
+      "kind": "primary",
+      "polygon": [
+        [
+          112,
+          72
+        ],
+        [
+          128,
+          72
+        ],
+        [
+          128,
+          173
+        ],
+        [
+          112,
+          173
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "North cross connection",
+      "kind": "secondary",
+      "polygon": [
+        [
+          12,
+          169
+        ],
+        [
+          232,
+          169
+        ],
+        [
+          232,
+          172
+        ],
+        [
+          12,
+          172
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "Mid cross connection",
+      "kind": "secondary",
+      "polygon": [
+        [
+          12,
+          105
+        ],
+        [
+          232,
+          105
+        ],
+        [
+          232,
+          109
+        ],
+        [
+          12,
+          109
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "Arena cross connection",
+      "kind": "secondary",
+      "polygon": [
+        [
+          12,
+          78
+        ],
+        [
+          232,
+          78
+        ],
+        [
+          232,
+          82
+        ],
+        [
+          12,
+          82
+        ]
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "West inner loop",
+      "kind": "secondary",
+      "polygon": [
+        [
+          75,
+          82
+        ],
+        [
+          80,
+          82
+        ],
+        [
+          80,
+          169
+        ],
+        [
+          75,
+          169
+        ]
+      ]
+    },
+    {
+      "id": "P06",
+      "name": "East inner loop",
+      "kind": "secondary",
+      "polygon": [
+        [
+          159,
+          82
+        ],
+        [
+          164,
+          82
+        ],
+        [
+          164,
+          169
+        ],
+        [
+          159,
+          169
+        ]
+      ]
+    },
+    {
+      "id": "P07",
+      "name": "West lower connector",
+      "kind": "secondary",
+      "polygon": [
+        [
+          92,
+          12
+        ],
+        [
+          97,
+          12
+        ],
+        [
+          97,
+          82
+        ],
+        [
+          92,
+          82
+        ]
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "East lower connector",
+      "kind": "secondary",
+      "polygon": [
+        [
+          149,
+          12
+        ],
+        [
+          154,
+          12
+        ],
+        [
+          154,
+          82
+        ],
+        [
+          149,
+          82
+        ]
+      ]
+    },
+    {
+      "id": "P09",
+      "name": "Garden cross connection",
+      "kind": "secondary",
+      "polygon": [
+        [
+          154,
+          43
+        ],
+        [
+          232,
+          43
+        ],
+        [
+          232,
+          47
+        ],
+        [
+          154,
+          47
+        ]
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "West perimeter",
+      "kind": "secondary",
+      "polygon": [
+        [
+          8,
+          78
+        ],
+        [
+          12,
+          78
+        ],
+        [
+          12,
+          169
+        ],
+        [
+          8,
+          169
+        ]
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "East perimeter",
+      "kind": "secondary",
+      "polygon": [
+        [
+          233,
+          12
+        ],
+        [
+          238,
+          12
+        ],
+        [
+          238,
+          169
+        ],
+        [
+          233,
+          169
+        ]
+      ]
+    },
+    {
+      "id": "P12",
+      "name": "Seaside Promenade",
+      "kind": "waterfront",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          12
+        ],
+        [
+          0,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "P13",
+      "name": "Service lane",
+      "kind": "service",
+      "polygon": [
+        [
+          1,
+          12
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          180
+        ],
+        [
+          1,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "P14",
+      "name": "Backstage service spur",
+      "kind": "service",
+      "polygon": [
+        [
+          7,
+          43
+        ],
+        [
+          9,
+          43
+        ],
+        [
+          9,
+          47
+        ],
+        [
+          7,
+          47
+        ]
+      ]
+    },
+    {
+      "id": "P15",
+      "name": "Beach access west",
+      "kind": "secondary",
+      "polygon": [
+        [
+          65,
+          -13
+        ],
+        [
+          71,
+          -13
+        ],
+        [
+          71,
+          0
+        ],
+        [
+          65,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "P16",
+      "name": "Beach access center",
+      "kind": "secondary",
+      "polygon": [
+        [
+          116,
+          -24
+        ],
+        [
+          124,
+          -24
+        ],
+        [
+          124,
+          0
+        ],
+        [
+          116,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "P17",
+      "name": "Beach access east",
+      "kind": "secondary",
+      "polygon": [
+        [
+          186,
+          -10
+        ],
+        [
+          194,
+          -10
+        ],
+        [
+          194,
+          0
+        ],
+        [
+          186,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "P18",
+      "name": "WC West access",
+      "kind": "secondary",
+      "polygon": [
+        [
+          30,
+          90
+        ],
+        [
+          75,
+          90
+        ],
+        [
+          75,
+          95
+        ],
+        [
+          30,
+          95
+        ]
+      ]
+    },
+    {
+      "id": "P19",
+      "name": "WC East access",
+      "kind": "secondary",
+      "polygon": [
+        [
+          164,
+          90
+        ],
+        [
+          218,
+          90
+        ],
+        [
+          218,
+          95
+        ],
+        [
+          164,
+          95
+        ]
+      ]
+    },
+    {
+      "id": "P20",
+      "name": "Food district access",
+      "kind": "secondary",
+      "polygon": [
+        [
+          154,
+          55
+        ],
+        [
+          160,
+          55
+        ],
+        [
+          160,
+          60
+        ],
+        [
+          154,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "P21",
+      "name": "Plaza north-south approach",
+      "polygon": [
+        [
+          112,
+          12
+        ],
+        [
+          128,
+          12
+        ],
+        [
+          128,
+          34
+        ],
+        [
+          112,
+          34
+        ]
+      ],
+      "kind": "primary"
+    },
+    {
+      "id": "P22",
+      "name": "Guest services access",
+      "polygon": [
+        [
+          43,
+          145
+        ],
+        [
+          49,
+          145
+        ],
+        [
+          49,
+          152
+        ],
+        [
+          43,
+          152
+        ]
+      ],
+      "kind": "secondary"
+    },
+    {
+      "id": "P23",
+      "name": "Dance Dome entry",
+      "polygon": [
+        [
+          42,
+          109
+        ],
+        [
+          48,
+          109
+        ],
+        [
+          48,
+          111
+        ],
+        [
+          42,
+          111
+        ]
+      ],
+      "kind": "secondary"
+    },
+    {
+      "id": "P24",
+      "name": "Experience district access",
+      "polygon": [
+        [
+          180,
+          144
+        ],
+        [
+          188,
+          144
+        ],
+        [
+          188,
+          151
+        ],
+        [
+          180,
+          151
+        ]
+      ],
+      "kind": "secondary"
+    },
+    {
+      "id": "P25",
+      "name": "Plaza west connection",
+      "polygon": [
+        [
+          91,
+          48
+        ],
+        [
+          101,
+          48
+        ],
+        [
+          101,
+          57
+        ],
+        [
+          91,
+          57
+        ]
+      ],
+      "kind": "secondary"
+    },
+    {
+      "id": "P26",
+      "name": "Plaza east connection",
+      "polygon": [
+        [
+          139,
+          48
+        ],
+        [
+          155,
+          48
+        ],
+        [
+          155,
+          57
+        ],
+        [
+          139,
+          57
+        ]
+      ],
+      "kind": "secondary"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "GATE-01",
+      "zone_id": "Z01",
+      "name": "Entrance gateway",
+      "footprint": [
+        [
+          104,
+          173
+        ],
+        [
+          136,
+          173
+        ],
+        [
+          136,
+          177
+        ],
+        [
+          104,
+          177
+        ]
+      ],
+      "kind": "gateway",
+      "concept_height_m": 9,
+      "priority": "P0",
+      "display_label": "GATE",
+      "architecture": "monumental central arch and two side towers; passage must remain open",
+      "front_direction_xy": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SHOP-W1",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion W1",
+      "footprint": [
+        [
+          85,
+          86
+        ],
+        [
+          101,
+          86
+        ],
+        [
+          101,
+          104
+        ],
+        [
+          85,
+          104
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "SHOP-E1",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion E1",
+      "footprint": [
+        [
+          137,
+          86
+        ],
+        [
+          153,
+          86
+        ],
+        [
+          153,
+          104
+        ],
+        [
+          137,
+          104
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "SHOP-W2",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion W2",
+      "footprint": [
+        [
+          85,
+          110
+        ],
+        [
+          101,
+          110
+        ],
+        [
+          101,
+          128
+        ],
+        [
+          85,
+          128
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "SHOP-E2",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion E2",
+      "footprint": [
+        [
+          137,
+          110
+        ],
+        [
+          153,
+          110
+        ],
+        [
+          153,
+          128
+        ],
+        [
+          137,
+          128
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "SHOP-W3",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion W3",
+      "footprint": [
+        [
+          85,
+          134
+        ],
+        [
+          101,
+          134
+        ],
+        [
+          101,
+          152
+        ],
+        [
+          85,
+          152
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "SHOP-E3",
+      "zone_id": "Z02",
+      "name": "Commercial Pavilion E3",
+      "footprint": [
+        [
+          137,
+          134
+        ],
+        [
+          153,
+          134
+        ],
+        [
+          153,
+          152
+        ],
+        [
+          137,
+          152
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 4,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "repeatable long pavilion; warm wood slatted awning, flat roof",
+      "front_direction_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "ART-01",
+      "zone_id": "Z03",
+      "name": "Central sculpture",
+      "footprint": [
+        [
+          124.2,
+          53.0
+        ],
+        [
+          124.148,
+          53.657
+        ],
+        [
+          123.994,
+          54.298
+        ],
+        [
+          123.742,
+          54.907
+        ],
+        [
+          123.398,
+          55.469
+        ],
+        [
+          122.97,
+          55.97
+        ],
+        [
+          122.469,
+          56.398
+        ],
+        [
+          121.907,
+          56.742
+        ],
+        [
+          121.298,
+          56.994
+        ],
+        [
+          120.657,
+          57.148
+        ],
+        [
+          120.0,
+          57.2
+        ],
+        [
+          119.343,
+          57.148
+        ],
+        [
+          118.702,
+          56.994
+        ],
+        [
+          118.093,
+          56.742
+        ],
+        [
+          117.531,
+          56.398
+        ],
+        [
+          117.03,
+          55.97
+        ],
+        [
+          116.602,
+          55.469
+        ],
+        [
+          116.258,
+          54.907
+        ],
+        [
+          116.006,
+          54.298
+        ],
+        [
+          115.852,
+          53.657
+        ],
+        [
+          115.8,
+          53.0
+        ],
+        [
+          115.852,
+          52.343
+        ],
+        [
+          116.006,
+          51.702
+        ],
+        [
+          116.258,
+          51.093
+        ],
+        [
+          116.602,
+          50.531
+        ],
+        [
+          117.03,
+          50.03
+        ],
+        [
+          117.531,
+          49.602
+        ],
+        [
+          118.093,
+          49.258
+        ],
+        [
+          118.702,
+          49.006
+        ],
+        [
+          119.343,
+          48.852
+        ],
+        [
+          120.0,
+          48.8
+        ],
+        [
+          120.657,
+          48.852
+        ],
+        [
+          121.298,
+          49.006
+        ],
+        [
+          121.907,
+          49.258
+        ],
+        [
+          122.469,
+          49.602
+        ],
+        [
+          122.97,
+          50.03
+        ],
+        [
+          123.398,
+          50.531
+        ],
+        [
+          123.742,
+          51.093
+        ],
+        [
+          123.994,
+          51.702
+        ],
+        [
+          124.148,
+          52.343
+        ]
+      ],
+      "kind": "sculpture",
+      "concept_height_m": 9,
+      "priority": "P0",
+      "display_label": null,
+      "architecture": "abstract sculptural petal installation with pink accent lighting"
+    },
+    {
+      "id": "STAGE-01",
+      "zone_id": "Z04",
+      "name": "Main stage",
+      "footprint": [
+        [
+          21.121,
+          37.829
+        ],
+        [
+          34.277,
+          33.041
+        ],
+        [
+          44.879,
+          62.171
+        ],
+        [
+          31.723,
+          66.959
+        ]
+      ],
+      "kind": "stage",
+      "concept_height_m": 13,
+      "priority": "P0",
+      "display_label": "STAGE",
+      "front_direction_xy": [
+        0.939693,
+        -0.34202
+      ],
+      "architecture": "arched sculptural canopy with LED wall; open stage faces audience east-southeast"
+    },
+    {
+      "id": "WHEEL-01",
+      "zone_id": "Z05",
+      "name": "Ferris wheel base",
+      "footprint": [
+        [
+          198,
+          120
+        ],
+        [
+          226,
+          120
+        ],
+        [
+          226,
+          130
+        ],
+        [
+          198,
+          130
+        ]
+      ],
+      "kind": "ferris_wheel_base",
+      "concept_height_m": 30,
+      "priority": "P0",
+      "display_label": "FERRIS WHEEL",
+      "architecture": "vertical Ferris wheel facing coast with pink accent gondolas",
+      "wheel_axis_xy": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "GAME-01",
+      "zone_id": "Z05",
+      "name": "Carousel",
+      "footprint": [
+        [
+          190.0,
+          121.0
+        ],
+        [
+          189.902,
+          122.251
+        ],
+        [
+          189.608,
+          123.472
+        ],
+        [
+          189.128,
+          124.632
+        ],
+        [
+          188.472,
+          125.702
+        ],
+        [
+          187.657,
+          126.657
+        ],
+        [
+          186.702,
+          127.472
+        ],
+        [
+          185.632,
+          128.128
+        ],
+        [
+          184.472,
+          128.608
+        ],
+        [
+          183.251,
+          128.902
+        ],
+        [
+          182.0,
+          129.0
+        ],
+        [
+          180.749,
+          128.902
+        ],
+        [
+          179.528,
+          128.608
+        ],
+        [
+          178.368,
+          128.128
+        ],
+        [
+          177.298,
+          127.472
+        ],
+        [
+          176.343,
+          126.657
+        ],
+        [
+          175.528,
+          125.702
+        ],
+        [
+          174.872,
+          124.632
+        ],
+        [
+          174.392,
+          123.472
+        ],
+        [
+          174.098,
+          122.251
+        ],
+        [
+          174.0,
+          121.0
+        ],
+        [
+          174.098,
+          119.749
+        ],
+        [
+          174.392,
+          118.528
+        ],
+        [
+          174.872,
+          117.368
+        ],
+        [
+          175.528,
+          116.298
+        ],
+        [
+          176.343,
+          115.343
+        ],
+        [
+          177.298,
+          114.528
+        ],
+        [
+          178.368,
+          113.872
+        ],
+        [
+          179.528,
+          113.392
+        ],
+        [
+          180.749,
+          113.098
+        ],
+        [
+          182.0,
+          113.0
+        ],
+        [
+          183.251,
+          113.098
+        ],
+        [
+          184.472,
+          113.392
+        ],
+        [
+          185.632,
+          113.872
+        ],
+        [
+          186.702,
+          114.528
+        ],
+        [
+          187.657,
+          115.343
+        ],
+        [
+          188.472,
+          116.298
+        ],
+        [
+          189.128,
+          117.368
+        ],
+        [
+          189.608,
+          118.528
+        ],
+        [
+          189.902,
+          119.749
+        ]
+      ],
+      "kind": "carousel",
+      "concept_height_m": 6,
+      "priority": "P1",
+      "display_label": "CAROUSEL",
+      "architecture": "circular striped canopy"
+    },
+    {
+      "id": "GAME-02",
+      "zone_id": "Z05",
+      "name": "Game pavilion",
+      "footprint": [
+        [
+          199,
+          110
+        ],
+        [
+          209,
+          110
+        ],
+        [
+          209,
+          116
+        ],
+        [
+          199,
+          116
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 3,
+      "priority": "P1",
+      "display_label": null,
+      "architecture": "small game booth"
+    },
+    {
+      "id": "EXP-01",
+      "zone_id": "Z06",
+      "name": "Experience Pavilion A",
+      "footprint": [
+        [
+          197.0,
+          158.0
+        ],
+        [
+          196.84,
+          159.095
+        ],
+        [
+          196.364,
+          160.163
+        ],
+        [
+          195.583,
+          161.178
+        ],
+        [
+          194.517,
+          162.114
+        ],
+        [
+          193.192,
+          162.95
+        ],
+        [
+          191.641,
+          163.663
+        ],
+        [
+          189.902,
+          164.237
+        ],
+        [
+          188.017,
+          164.657
+        ],
+        [
+          186.034,
+          164.914
+        ],
+        [
+          184.0,
+          165.0
+        ],
+        [
+          181.966,
+          164.914
+        ],
+        [
+          179.983,
+          164.657
+        ],
+        [
+          178.098,
+          164.237
+        ],
+        [
+          176.359,
+          163.663
+        ],
+        [
+          174.808,
+          162.95
+        ],
+        [
+          173.483,
+          162.114
+        ],
+        [
+          172.417,
+          161.178
+        ],
+        [
+          171.636,
+          160.163
+        ],
+        [
+          171.16,
+          159.095
+        ],
+        [
+          171.0,
+          158.0
+        ],
+        [
+          171.16,
+          156.905
+        ],
+        [
+          171.636,
+          155.837
+        ],
+        [
+          172.417,
+          154.822
+        ],
+        [
+          173.483,
+          153.886
+        ],
+        [
+          174.808,
+          153.05
+        ],
+        [
+          176.359,
+          152.337
+        ],
+        [
+          178.098,
+          151.763
+        ],
+        [
+          179.983,
+          151.343
+        ],
+        [
+          181.966,
+          151.086
+        ],
+        [
+          184.0,
+          151.0
+        ],
+        [
+          186.034,
+          151.086
+        ],
+        [
+          188.017,
+          151.343
+        ],
+        [
+          189.902,
+          151.763
+        ],
+        [
+          191.641,
+          152.337
+        ],
+        [
+          193.192,
+          153.05
+        ],
+        [
+          194.517,
+          153.886
+        ],
+        [
+          195.583,
+          154.822
+        ],
+        [
+          196.364,
+          155.837
+        ],
+        [
+          196.84,
+          156.905
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 5,
+      "priority": "P1",
+      "display_label": null,
+      "architecture": "organic curved roof pavilion; subtle LED accents"
+    },
+    {
+      "id": "EXP-02",
+      "zone_id": "Z06",
+      "name": "Experience Pavilion B",
+      "footprint": [
+        [
+          202,
+          152
+        ],
+        [
+          225,
+          152
+        ],
+        [
+          225,
+          164
+        ],
+        [
+          202,
+          164
+        ]
+      ],
+      "kind": "modular_pavilion",
+      "concept_height_m": 5,
+      "priority": "P1",
+      "display_label": null,
+      "architecture": "secondary modular brand pavilion"
+    },
+    {
+      "id": "DOME-01",
+      "zone_id": "Z07",
+      "name": "Dance Dome",
+      "footprint": [
+        [
+          61.0,
+          127.0
+        ],
+        [
+          60.803,
+          129.503
+        ],
+        [
+          60.217,
+          131.944
+        ],
+        [
+          59.256,
+          134.264
+        ],
+        [
+          57.944,
+          136.405
+        ],
+        [
+          56.314,
+          138.314
+        ],
+        [
+          54.405,
+          139.944
+        ],
+        [
+          52.264,
+          141.256
+        ],
+        [
+          49.944,
+          142.217
+        ],
+        [
+          47.503,
+          142.803
+        ],
+        [
+          45.0,
+          143.0
+        ],
+        [
+          42.497,
+          142.803
+        ],
+        [
+          40.056,
+          142.217
+        ],
+        [
+          37.736,
+          141.256
+        ],
+        [
+          35.595,
+          139.944
+        ],
+        [
+          33.686,
+          138.314
+        ],
+        [
+          32.056,
+          136.405
+        ],
+        [
+          30.744,
+          134.264
+        ],
+        [
+          29.783,
+          131.944
+        ],
+        [
+          29.197,
+          129.503
+        ],
+        [
+          29.0,
+          127.0
+        ],
+        [
+          29.197,
+          124.497
+        ],
+        [
+          29.783,
+          122.056
+        ],
+        [
+          30.744,
+          119.736
+        ],
+        [
+          32.056,
+          117.595
+        ],
+        [
+          33.686,
+          115.686
+        ],
+        [
+          35.595,
+          114.056
+        ],
+        [
+          37.736,
+          112.744
+        ],
+        [
+          40.056,
+          111.783
+        ],
+        [
+          42.497,
+          111.197
+        ],
+        [
+          45.0,
+          111.0
+        ],
+        [
+          47.503,
+          111.197
+        ],
+        [
+          49.944,
+          111.783
+        ],
+        [
+          52.264,
+          112.744
+        ],
+        [
+          54.405,
+          114.056
+        ],
+        [
+          56.314,
+          115.686
+        ],
+        [
+          57.944,
+          117.595
+        ],
+        [
+          59.256,
+          119.736
+        ],
+        [
+          60.217,
+          122.056
+        ],
+        [
+          60.803,
+          124.497
+        ]
+      ],
+      "kind": "dome",
+      "concept_height_m": 15,
+      "priority": "P0",
+      "display_label": "DANCE DOME",
+      "architecture": "geodesic hemisphere; glowing interior; open entrance toward south",
+      "front_direction_xy": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "FORNO-01",
+      "zone_id": "Z08",
+      "name": "Forno",
+      "footprint": [
+        [
+          159,
+          64
+        ],
+        [
+          190,
+          64
+        ],
+        [
+          190,
+          75
+        ],
+        [
+          159,
+          75
+        ]
+      ],
+      "kind": "food_pavilion",
+      "concept_height_m": 6,
+      "priority": "P0",
+      "display_label": "FORNO",
+      "architecture": "warm terracotta and wood restaurant; illuminated FORNO sign; terrace facing sea",
+      "front_direction_xy": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "TRUCK-01",
+      "zone_id": "Z08",
+      "name": "Food truck A",
+      "footprint": [
+        [
+          208,
+          51
+        ],
+        [
+          218,
+          51
+        ],
+        [
+          218,
+          55
+        ],
+        [
+          208,
+          55
+        ]
+      ],
+      "kind": "food_truck",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": null
+    },
+    {
+      "id": "TRUCK-02",
+      "zone_id": "Z08",
+      "name": "Food truck B",
+      "footprint": [
+        [
+          208,
+          61
+        ],
+        [
+          218,
+          61
+        ],
+        [
+          218,
+          65
+        ],
+        [
+          208,
+          65
+        ]
+      ],
+      "kind": "food_truck",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": null
+    },
+    {
+      "id": "WC-W",
+      "zone_id": "Z10",
+      "name": "WC West",
+      "footprint": [
+        [
+          14,
+          86
+        ],
+        [
+          30,
+          86
+        ],
+        [
+          30,
+          95
+        ],
+        [
+          14,
+          95
+        ]
+      ],
+      "kind": "sanitary_block",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": "WC",
+      "front_direction_xy": [
+        1,
+        0
+      ],
+      "architecture": "modular sanitary pavilion; prominent WC sign"
+    },
+    {
+      "id": "WC-E",
+      "zone_id": "Z10",
+      "name": "WC East",
+      "footprint": [
+        [
+          218,
+          86
+        ],
+        [
+          230,
+          86
+        ],
+        [
+          230,
+          95
+        ],
+        [
+          218,
+          95
+        ]
+      ],
+      "kind": "sanitary_block",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": "WC",
+      "front_direction_xy": [
+        -1,
+        0
+      ],
+      "architecture": "modular sanitary pavilion; prominent WC sign"
+    },
+    {
+      "id": "GUEST-01",
+      "zone_id": "Z11",
+      "name": "Guest services",
+      "footprint": [
+        [
+          25,
+          152
+        ],
+        [
+          63,
+          152
+        ],
+        [
+          63,
+          162
+        ],
+        [
+          25,
+          162
+        ]
+      ],
+      "kind": "services_pavilion",
+      "concept_height_m": 4,
+      "priority": "P1",
+      "display_label": "INFO / FIRST AID",
+      "architecture": "information and first aid pavilion; clear signs"
+    },
+    {
+      "id": "TECH-01",
+      "zone_id": "Z12",
+      "name": "Backstage module A",
+      "footprint": [
+        [
+          10,
+          21
+        ],
+        [
+          18,
+          21
+        ],
+        [
+          18,
+          40
+        ],
+        [
+          10,
+          40
+        ]
+      ],
+      "kind": "service_module",
+      "concept_height_m": 3,
+      "priority": "P1",
+      "display_label": null
+    },
+    {
+      "id": "TECH-02",
+      "zone_id": "Z12",
+      "name": "Backstage module B",
+      "footprint": [
+        [
+          10,
+          49
+        ],
+        [
+          18,
+          49
+        ],
+        [
+          18,
+          68
+        ],
+        [
+          10,
+          68
+        ]
+      ],
+      "kind": "service_module",
+      "concept_height_m": 3,
+      "priority": "P1",
+      "display_label": null
+    },
+    {
+      "id": "LOUNGE-01",
+      "zone_id": "Z14",
+      "name": "Beach pergola",
+      "footprint": [
+        [
+          34,
+          -23
+        ],
+        [
+          54,
+          -23
+        ],
+        [
+          54,
+          -13
+        ],
+        [
+          34,
+          -13
+        ]
+      ],
+      "kind": "pergola",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": null
+    },
+    {
+      "id": "LOUNGE-02",
+      "zone_id": "Z14",
+      "name": "Beach pergola",
+      "footprint": [
+        [
+          80,
+          -23
+        ],
+        [
+          100,
+          -23
+        ],
+        [
+          100,
+          -13
+        ],
+        [
+          80,
+          -13
+        ]
+      ],
+      "kind": "pergola",
+      "concept_height_m": 3,
+      "priority": "P0",
+      "display_label": null
+    },
+    {
+      "id": "BEACH-01",
+      "zone_id": "Z15",
+      "name": "Beach Club pavilion",
+      "footprint": [
+        [
+          208.0,
+          -19.0
+        ],
+        [
+          207.778,
+          -17.749
+        ],
+        [
+          207.119,
+          -16.528
+        ],
+        [
+          206.038,
+          -15.368
+        ],
+        [
+          204.562,
+          -14.298
+        ],
+        [
+          202.728,
+          -13.343
+        ],
+        [
+          200.58,
+          -12.528
+        ],
+        [
+          198.172,
+          -11.872
+        ],
+        [
+          195.562,
+          -11.392
+        ],
+        [
+          192.816,
+          -11.098
+        ],
+        [
+          190.0,
+          -11.0
+        ],
+        [
+          187.184,
+          -11.098
+        ],
+        [
+          184.438,
+          -11.392
+        ],
+        [
+          181.828,
+          -11.872
+        ],
+        [
+          179.42,
+          -12.528
+        ],
+        [
+          177.272,
+          -13.343
+        ],
+        [
+          175.438,
+          -14.298
+        ],
+        [
+          173.962,
+          -15.368
+        ],
+        [
+          172.881,
+          -16.528
+        ],
+        [
+          172.222,
+          -17.749
+        ],
+        [
+          172.0,
+          -19.0
+        ],
+        [
+          172.222,
+          -20.251
+        ],
+        [
+          172.881,
+          -21.472
+        ],
+        [
+          173.962,
+          -22.632
+        ],
+        [
+          175.438,
+          -23.702
+        ],
+        [
+          177.272,
+          -24.657
+        ],
+        [
+          179.42,
+          -25.472
+        ],
+        [
+          181.828,
+          -26.128
+        ],
+        [
+          184.438,
+          -26.608
+        ],
+        [
+          187.184,
+          -26.902
+        ],
+        [
+          190.0,
+          -27.0
+        ],
+        [
+          192.816,
+          -26.902
+        ],
+        [
+          195.562,
+          -26.608
+        ],
+        [
+          198.172,
+          -26.128
+        ],
+        [
+          200.58,
+          -25.472
+        ],
+        [
+          202.728,
+          -24.657
+        ],
+        [
+          204.562,
+          -23.702
+        ],
+        [
+          206.038,
+          -22.632
+        ],
+        [
+          207.119,
+          -21.472
+        ],
+        [
+          207.778,
+          -20.251
+        ]
+      ],
+      "kind": "beach_pavilion",
+      "concept_height_m": 5,
+      "priority": "P1",
+      "display_label": "BEACH CLUB",
+      "architecture": "oval pavilion with open central roof and terrace"
+    }
+  ],
+  "vegetation": [
+    {
+      "id": "VEG-001",
+      "xy_m": [
+        110,
+        84
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-002",
+      "xy_m": [
+        110,
+        94
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-003",
+      "xy_m": [
+        110,
+        114
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-004",
+      "xy_m": [
+        110,
+        124
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-005",
+      "xy_m": [
+        110,
+        134
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-006",
+      "xy_m": [
+        110,
+        144
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-007",
+      "xy_m": [
+        110,
+        154
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-008",
+      "xy_m": [
+        110,
+        164
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-009",
+      "xy_m": [
+        130,
+        84
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-010",
+      "xy_m": [
+        130,
+        94
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-011",
+      "xy_m": [
+        130,
+        114
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-012",
+      "xy_m": [
+        130,
+        124
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-013",
+      "xy_m": [
+        130,
+        134
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-014",
+      "xy_m": [
+        130,
+        144
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-015",
+      "xy_m": [
+        130,
+        154
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-016",
+      "xy_m": [
+        130,
+        164
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.45
+    },
+    {
+      "id": "VEG-017",
+      "xy_m": [
+        12,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-018",
+      "xy_m": [
+        22,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-019",
+      "xy_m": [
+        32,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-020",
+      "xy_m": [
+        42,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-021",
+      "xy_m": [
+        52,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-022",
+      "xy_m": [
+        62,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-023",
+      "xy_m": [
+        72,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-024",
+      "xy_m": [
+        82,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-025",
+      "xy_m": [
+        92,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-026",
+      "xy_m": [
+        102,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-027",
+      "xy_m": [
+        132,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-028",
+      "xy_m": [
+        142,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-029",
+      "xy_m": [
+        152,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-030",
+      "xy_m": [
+        162,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-031",
+      "xy_m": [
+        172,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-032",
+      "xy_m": [
+        182,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-033",
+      "xy_m": [
+        192,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-034",
+      "xy_m": [
+        202,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-035",
+      "xy_m": [
+        212,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-036",
+      "xy_m": [
+        222,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-037",
+      "xy_m": [
+        232,
+        2
+      ],
+      "family": "palm",
+      "symbol_radius_m": 1.7
+    },
+    {
+      "id": "VEG-038",
+      "xy_m": [
+        17,
+        114
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-039",
+      "xy_m": [
+        70,
+        114
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-040",
+      "xy_m": [
+        19,
+        139
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-041",
+      "xy_m": [
+        69,
+        140
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-042",
+      "xy_m": [
+        20,
+        151
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-043",
+      "xy_m": [
+        70,
+        151
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-044",
+      "xy_m": [
+        20,
+        166
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-045",
+      "xy_m": [
+        68,
+        166
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-046",
+      "xy_m": [
+        170,
+        146
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-047",
+      "xy_m": [
+        229,
+        146
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-048",
+      "xy_m": [
+        230,
+        166
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-049",
+      "xy_m": [
+        166,
+        165
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-050",
+      "xy_m": [
+        167,
+        115
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-051",
+      "xy_m": [
+        230,
+        139
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-052",
+      "xy_m": [
+        88,
+        16
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-053",
+      "xy_m": [
+        23,
+        16
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-054",
+      "xy_m": [
+        86,
+        70
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-055",
+      "xy_m": [
+        146,
+        18
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-056",
+      "xy_m": [
+        224,
+        74
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-057",
+      "xy_m": [
+        199,
+        73
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-058",
+      "xy_m": [
+        162,
+        17
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-059",
+      "xy_m": [
+        174,
+        22
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-060",
+      "xy_m": [
+        189,
+        18
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-061",
+      "xy_m": [
+        205,
+        23
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-062",
+      "xy_m": [
+        224,
+        19
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-063",
+      "xy_m": [
+        165,
+        30
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-064",
+      "xy_m": [
+        217,
+        30
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-065",
+      "xy_m": [
+        188,
+        30
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-066",
+      "xy_m": [
+        230,
+        40
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-067",
+      "xy_m": [
+        160,
+        40
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-068",
+      "xy_m": [
+        35,
+        101
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-069",
+      "xy_m": [
+        65,
+        100
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    },
+    {
+      "id": "VEG-070",
+      "xy_m": [
+        155,
+        96
+      ],
+      "family": "olive_or_pine",
+      "symbol_radius_m": 1.8
+    }
+  ],
+  "points_of_interest": [
+    {
+      "id": "POI-ENTRANCE",
+      "zone_id": "Z01",
+      "name": "Main Entrance",
+      "xy_m": [
+        120,
+        166
+      ]
+    },
+    {
+      "id": "POI-FORNO",
+      "zone_id": "Z08",
+      "name": "Forno",
+      "xy_m": [
+        174,
+        62
+      ]
+    },
+    {
+      "id": "POI-DANCE",
+      "zone_id": "Z07",
+      "name": "Dance Dome",
+      "xy_m": [
+        45,
+        110
+      ]
+    },
+    {
+      "id": "POI-WCW",
+      "zone_id": "Z10",
+      "name": "WC West",
+      "xy_m": [
+        31,
+        91
+      ]
+    },
+    {
+      "id": "POI-WCE",
+      "zone_id": "Z10",
+      "name": "WC East",
+      "xy_m": [
+        217,
+        91
+      ]
+    },
+    {
+      "id": "POI-PLAZA",
+      "zone_id": "Z03",
+      "name": "Central Plaza",
+      "xy_m": [
+        120,
+        62
+      ]
+    },
+    {
+      "id": "POI-WHEEL",
+      "zone_id": "Z05",
+      "name": "Ferris Wheel",
+      "xy_m": [
+        212,
+        114
+      ]
+    }
+  ],
+  "activity_areas": [
+    {
+      "id": "ARENA-01",
+      "zone_id": "Z04",
+      "name": "Open audience arena",
+      "polygon": [
+        [
+          35.734,
+          31.805
+        ],
+        [
+          73.322,
+          18.125
+        ],
+        [
+          84.266,
+          48.195
+        ],
+        [
+          46.678,
+          61.875
+        ]
+      ],
+      "kind": "arena"
+    },
+    {
+      "id": "PLAZA-01",
+      "zone_id": "Z03",
+      "name": "Circular central plaza",
+      "polygon": [
+        [
+          141.0,
+          53.0
+        ],
+        [
+          140.741,
+          56.285
+        ],
+        [
+          139.972,
+          59.489
+        ],
+        [
+          138.711,
+          62.534
+        ],
+        [
+          136.989,
+          65.343
+        ],
+        [
+          134.849,
+          67.849
+        ],
+        [
+          132.343,
+          69.989
+        ],
+        [
+          129.534,
+          71.711
+        ],
+        [
+          126.489,
+          72.972
+        ],
+        [
+          123.285,
+          73.741
+        ],
+        [
+          120.0,
+          74.0
+        ],
+        [
+          116.715,
+          73.741
+        ],
+        [
+          113.511,
+          72.972
+        ],
+        [
+          110.466,
+          71.711
+        ],
+        [
+          107.657,
+          69.989
+        ],
+        [
+          105.151,
+          67.849
+        ],
+        [
+          103.011,
+          65.343
+        ],
+        [
+          101.289,
+          62.534
+        ],
+        [
+          100.028,
+          59.489
+        ],
+        [
+          99.259,
+          56.285
+        ],
+        [
+          99.0,
+          53.0
+        ],
+        [
+          99.259,
+          49.715
+        ],
+        [
+          100.028,
+          46.511
+        ],
+        [
+          101.289,
+          43.466
+        ],
+        [
+          103.011,
+          40.657
+        ],
+        [
+          105.151,
+          38.151
+        ],
+        [
+          107.657,
+          36.011
+        ],
+        [
+          110.466,
+          34.289
+        ],
+        [
+          113.511,
+          33.028
+        ],
+        [
+          116.715,
+          32.259
+        ],
+        [
+          120.0,
+          32.0
+        ],
+        [
+          123.285,
+          32.259
+        ],
+        [
+          126.489,
+          33.028
+        ],
+        [
+          129.534,
+          34.289
+        ],
+        [
+          132.343,
+          36.011
+        ],
+        [
+          134.849,
+          38.151
+        ],
+        [
+          136.989,
+          40.657
+        ],
+        [
+          138.711,
+          43.466
+        ],
+        [
+          139.972,
+          46.511
+        ],
+        [
+          140.741,
+          49.715
+        ]
+      ],
+      "kind": "plaza"
+    },
+    {
+      "id": "TERRACE-01",
+      "zone_id": "Z08",
+      "name": "Forno outdoor dining terrace",
+      "polygon": [
+        [
+          159,
+          49
+        ],
+        [
+          202,
+          49
+        ],
+        [
+          202,
+          63
+        ],
+        [
+          159,
+          63
+        ]
+      ],
+      "kind": "terrace"
+    },
+    {
+      "id": "GARDEN-01",
+      "zone_id": "Z09",
+      "name": "Discovery landscaped garden",
+      "polygon": [
+        [
+          158,
+          16
+        ],
+        [
+          229,
+          16
+        ],
+        [
+          229,
+          35
+        ],
+        [
+          158,
+          35
+        ]
+      ],
+      "kind": "garden"
+    }
+  ],
+  "landmark_envelopes": [
+    {
+      "id": "ENV-WHEEL",
+      "building_id": "WHEEL-01",
+      "polygon": [
+        [
+          226.0,
+          125.0
+        ],
+        [
+          225.828,
+          127.034
+        ],
+        [
+          225.315,
+          129.017
+        ],
+        [
+          224.474,
+          130.902
+        ],
+        [
+          223.326,
+          132.641
+        ],
+        [
+          221.899,
+          134.192
+        ],
+        [
+          220.229,
+          135.517
+        ],
+        [
+          218.356,
+          136.583
+        ],
+        [
+          216.326,
+          137.364
+        ],
+        [
+          214.19,
+          137.84
+        ],
+        [
+          212.0,
+          138.0
+        ],
+        [
+          209.81,
+          137.84
+        ],
+        [
+          207.674,
+          137.364
+        ],
+        [
+          205.644,
+          136.583
+        ],
+        [
+          203.771,
+          135.517
+        ],
+        [
+          202.101,
+          134.192
+        ],
+        [
+          200.674,
+          132.641
+        ],
+        [
+          199.526,
+          130.902
+        ],
+        [
+          198.685,
+          129.017
+        ],
+        [
+          198.172,
+          127.034
+        ],
+        [
+          198.0,
+          125.0
+        ],
+        [
+          198.172,
+          122.966
+        ],
+        [
+          198.685,
+          120.983
+        ],
+        [
+          199.526,
+          119.098
+        ],
+        [
+          200.674,
+          117.359
+        ],
+        [
+          202.101,
+          115.808
+        ],
+        [
+          203.771,
+          114.483
+        ],
+        [
+          205.644,
+          113.417
+        ],
+        [
+          207.674,
+          112.636
+        ],
+        [
+          209.81,
+          112.16
+        ],
+        [
+          212.0,
+          112.0
+        ],
+        [
+          214.19,
+          112.16
+        ],
+        [
+          216.326,
+          112.636
+        ],
+        [
+          218.356,
+          113.417
+        ],
+        [
+          220.229,
+          114.483
+        ],
+        [
+          221.899,
+          115.808
+        ],
+        [
+          223.326,
+          117.359
+        ],
+        [
+          224.474,
+          119.098
+        ],
+        [
+          225.315,
+          120.983
+        ],
+        [
+          225.828,
+          122.966
+        ]
+      ],
+      "kind": "symbolic plan envelope; not physical footprint"
+    }
+  ],
+  "design_constraints": {
+    "public_target_age": "20–40",
+    "visual_style": "stylized Mediterranean coastal entertainment resort with subtle tropical accents",
+    "materials_palette": {
+      "sand": "#D9C39D",
+      "limestone": "#E5DCCB",
+      "wood": "#B28B60",
+      "olive": "#78845C",
+      "sea": "#168EAA",
+      "novadrop_accent": "#FF5CA8",
+      "novadrop_secondary": "#FF85C2"
+    },
+    "hardware": {
+      "gpu": "RTX 4070 Laptop",
+      "vram_gb": 8,
+      "ram_gb": 32,
+      "strategy": "Procedural simple footprints and low-poly arched canopy, dome, Ferris wheel and carousel. Instance foliage; no detailed interiors or crowd simulation. Benchmark Eevee before final animation."
+    },
+    "notes": [
+      "Forno and Dance Dome are demo-critical.",
+      "Two WC blocks represent one functional zone.",
+      "Circulation, footprints and proposed heights are conceptual; not engineering-validated.",
+      "Public paths may overlap functional zones intentionally; route graph and cameras are deferred to later tasks.",
+      "Conceptual plan only; approved visual reference precedes 3D execution.",
+      "Reference V04 governs location of guest services NW, experience district NE, WC blocks on outer flanks, stage west facing east-southeast, backstage west, central circular plaza, Ferris wheel and carousel NE, oval beach club.",
+      "Six commercial pavilions retained for modular production; footprint dimensions and coastline simplified from perspective reference.",
+      "Use existing NOVADROP pink for demo signage; venue branding is illustrative."
+    ]
+  },
+  "reference": {
+    "file": "image(1).webp",
+    "description": "User-selected NOVADROP Masterplan V04 aerial view",
+    "interpretation": "Visual relationships and recognizable landmarks are controlling; dimensions inferred conceptually, not photogrammetric."
+  },
+  "validation": {
+    "zone_count": 15,
+    "building_count": 26,
+    "path_count": 26,
+    "vegetation_count": 70,
+    "checks": "valid building polygons; building containment in assigned zones; no positive-area building/building, zone/zone, building/path or building/arena intersections; activity areas and POIs inside assigned zones. Concept only, no capacity or engineering validation."
+  }
+}
