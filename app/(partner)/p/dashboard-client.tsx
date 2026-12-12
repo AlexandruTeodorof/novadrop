@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut } from "lucide-react";
+import { LogOut, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getAiAdvisorSuggestion } from "@/lib/server/actions";
 import type { PartnerDashboard, Drop } from "@/lib/contract";
 
 function LiveDropCard({ drop }: { drop: Drop & { redeemedCount: number } }) {
@@ -58,6 +59,58 @@ function LiveDropCard({ drop }: { drop: Drop & { redeemedCount: number } }) {
       <p className="text-sm font-medium text-green-400">
         {drop.redeemedCount} redeemed at the counter
       </p>
+    </div>
+  );
+}
+
+function AdvisorSection() {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleAsk = async () => {
+    if (!question.trim() || loading) return;
+    setLoading(true);
+    setAnswer(null);
+    try {
+      const res = await getAiAdvisorSuggestion(question.trim());
+      setAnswer(res.ok ? res.data : "AI unavailable right now.");
+    } catch {
+      setAnswer("Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="nd-card p-4 space-y-3">
+      <div className="nd-label text-nd-purple flex items-center gap-2">
+        <Sparkles className="w-4 h-4" />
+        AI ADVISOR
+      </div>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleAsk()}
+          placeholder="When should I launch my next drop?"
+          className="nd-input flex-1 text-sm"
+        />
+        <button
+          onClick={handleAsk}
+          disabled={loading || !question.trim()}
+          className="nd-btn nd-btn-primary px-4 text-sm shrink-0 disabled:opacity-50"
+        >
+          {loading ? "…" : "Ask"}
+        </button>
+      </div>
+      {answer && (
+        <div className="nd-card bg-nd-eclipse p-3 text-sm nd-body text-white/80 animate-fade-in">
+          <span className="nd-label text-[10px] text-nd-purple block mb-1">AI-SUGGESTED</span>
+          {answer}
+        </div>
+      )}
     </div>
   );
 }
@@ -140,6 +193,9 @@ export function DashboardClient({
           </div>
         </div>
       </div>
+
+      {/* AI Advisor */}
+      <AdvisorSection />
 
       {/* Action buttons */}
       <div className="flex flex-col gap-3 mt-2">

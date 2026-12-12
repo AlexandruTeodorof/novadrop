@@ -4,7 +4,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "demo:reset": "tsx scripts/demo-reset.ts",
+    "smoke": "echo 'No smoke tests yet'"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.0.0",

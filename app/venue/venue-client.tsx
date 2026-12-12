@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Radio, Users, Zap, Star, Clock, Music } from "lucide-react";
-import { getVenueData } from "@/lib/server/actions";
+import { Radio, Users, Zap, Star, Clock, Music, Activity, Send } from "lucide-react";
+import { getVenueData, runDensityCheck } from "@/lib/server/actions";
 import type { VenueData } from "@/lib/server/actions";
+import type { DensityMap } from "@/lib/contract";
 
 function formatCountdown(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
@@ -24,6 +25,29 @@ export function VenueClient() {
   const [data, setData] = useState<VenueData | null>(null);
   const [clock, setClock] = useState("");
   const tickerRef = useRef<HTMLDivElement>(null);
+  const [density, setDensity] = useState<DensityMap | null>(null);
+  const [questsDispatched, setQuestsDispatched] = useState<number | null>(null);
+  const [densityLoading, setDensityLoading] = useState(false);
+  const [densityError, setDensityError] = useState<string | null>(null);
+
+  const handleDensityCheck = useCallback(async () => {
+    setDensityLoading(true);
+    setDensityError(null);
+    setQuestsDispatched(null);
+    try {
+      const r = await runDensityCheck();
+      if (r.ok) {
+        setDensity(r.data.densityMap);
+        setQuestsDispatched(r.data.questsDispatched);
+      } else {
+        setDensityError(r.error === "no_data" ? "No fan location data yet" : "Sign in as a partner to run density checks");
+      }
+    } catch {
+      setDensityError("Something went wrong");
+    } finally {
+      setDensityLoading(false);
+    }
+  }, []);
 
   const refresh = useCallback(async () => {
     const r = await getVenueData();
@@ -114,6 +138,76 @@ export function VenueClient() {
                 FANS AT THE VENUE
               </div>
             </div>
+          </div>
+
+          {/* Crowd Intelligence */}
+          <div className="nd-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="nd-label text-nd-purple flex items-center gap-2">
+                <Activity className="w-4 h-4" />
+                CROWD INTELLIGENCE
+              </div>
+              <button
+                onClick={handleDensityCheck}
+                disabled={densityLoading}
+                className="nd-btn px-4 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
+              >
+                <Send className="w-4 h-4" />
+                {densityLoading ? "Analyzing…" : "Run Density Check"}
+              </button>
+            </div>
+
+            {densityError && (
+              <p className="nd-small text-nd-danger mb-3">{densityError}</p>
+            )}
+
+            {density && (
+              <div className="space-y-3">
+                <div className="grid gap-2">
+                  {density.zones.map((z) => {
+                    const maxFans = Math.max(...density.zones.map((d) => d.fanCount), 1);
+                    const pct = Math.round((z.fanCount / maxFans) * 100);
+                    return (
+                      <div key={z.zone} className="flex items-center gap-3">
+                        <div className="w-28 shrink-0 flex items-center gap-2">
+                          {z.isHotspot && (
+                            <span className="w-2 h-2 rounded-full bg-nd-danger animate-pulse shrink-0" />
+                          )}
+                          <span className={`nd-small truncate ${z.isHotspot ? "text-nd-danger font-bold" : "text-white/70"}`}>
+                            {z.zone}
+                          </span>
+                        </div>
+                        <div className="flex-1 h-5 bg-nd-meteor rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-700 ${z.isHotspot ? "bg-nd-danger" : "bg-nd-purple/60"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="nd-numeric text-sm w-8 text-right">
+                          {z.fanCount}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {questsDispatched !== null && (
+                  <div className={`mt-3 p-3 rounded-lg text-center ${questsDispatched > 0 ? "bg-nd-success/10 border border-nd-success/30" : "bg-nd-meteor"}`}>
+                    {questsDispatched > 0 ? (
+                      <span className="nd-h2 text-nd-success">
+                        {questsDispatched} dispersal quest{questsDispatched !== 1 ? "s" : ""} dispatched
+                      </span>
+                    ) : (
+                      <span className="nd-body text-white/50">No hotspots — all zones balanced</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!density && !densityError && (
+              <p className="nd-body text-white/30">Press the button to analyze crowd distribution</p>
+            )}
           </div>
 
           {/* Active drops */}

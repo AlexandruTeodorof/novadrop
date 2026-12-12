@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronDown, Users, Rocket } from "lucide-react";
+import { ArrowLeft, ChevronDown, Users, Rocket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import {
   getPartnerDashboard,
   getAudienceCount,
   launchDrop,
+  composeDropTitle,
 } from "@/lib/server/actions";
 import type { InterestTag, TierName } from "@/lib/contract";
 
@@ -40,6 +41,18 @@ export default function ComposePage() {
   const [dropsLeft, setDropsLeft] = useState(3);
   const [launching, setLaunching] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [aiSuggesting, setAiSuggesting] = useState(false);
+
+  const handleAiTitle = async () => {
+    if (aiSuggesting) return;
+    const input = title.trim() || "pizza deal for hungry fans";
+    setAiSuggesting(true);
+    try {
+      const res = await composeDropTitle(input);
+      if (res.ok && res.data) setTitle(res.data.slice(0, 40));
+    } catch { /* ignore */ }
+    setAiSuggesting(false);
+  };
 
   useEffect(() => {
     getPartnerDashboard().then((res) => {
@@ -135,13 +148,23 @@ export default function ComposePage() {
         <label className="nd-small mb-1.5 block">
           Offer
         </label>
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value.slice(0, 40))}
-          placeholder="1+1 on all pizzas"
-          className="nd-input"
-        />
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value.slice(0, 40))}
+            placeholder="1+1 on all pizzas"
+            className="nd-input flex-1"
+          />
+          <button
+            onClick={handleAiTitle}
+            disabled={aiSuggesting}
+            className="nd-btn px-3 shrink-0 text-nd-purple border-nd-purple/30 hover:bg-nd-purple/10 disabled:opacity-50"
+            title="AI suggest a title"
+          >
+            <Sparkles className="w-4 h-4" />
+          </button>
+        </div>
         <p className="mt-1 text-right nd-small text-xs opacity-50">
           {title.length}/40
         </p>

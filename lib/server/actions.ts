@@ -1199,19 +1199,23 @@ export async function getVenueData(): Promise<ActionResult<VenueData>> {
     });
   }
 
-  // Narrator lines (works without auth)
+  // Narrator lines — try AI first, fall back to raw event formatting
   let narratorLines: NarratorLine[] = [];
-  const { data: events } = await sb
-    .from("ai_events")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  if (events?.length) {
-    narratorLines = events.slice(0, 3).map((e) => ({
-      text: `${e.event_type === "density_spike" ? "Crowd surge" : "Event"}: ${(e.payload as Record<string, unknown>)?.zone ?? "venue"} — ${(e.payload as Record<string, unknown>)?.quests_dispatched ?? 0} quests dispatched`,
-      timestamp: e.created_at,
-    }));
+  const narratorResult = await getNarratorLines(3);
+  if (narratorResult.ok && narratorResult.data.length > 0) {
+    narratorLines = narratorResult.data;
+  } else {
+    const { data: events } = await sb
+      .from("ai_events")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(5);
+    if (events?.length) {
+      narratorLines = events.slice(0, 3).map((e) => ({
+        text: `${e.event_type === "density_spike" ? "Crowd surge" : "Event"}: ${(e.payload as Record<string, unknown>)?.zone ?? "venue"} — ${(e.payload as Record<string, unknown>)?.quests_dispatched ?? 0} quests dispatched`,
+        timestamp: e.created_at,
+      }));
+    }
   }
 
   return {
