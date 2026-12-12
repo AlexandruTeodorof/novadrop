@@ -56,7 +56,14 @@ export function FeedClient({
 
   const refreshFeed = useCallback(async () => {
     const result = await getFeed();
-    if (result.ok) setFeed(result.data);
+    if (result.ok) {
+      setFeed((prev) => {
+        const prevIds = new Set(prev.activeDrops.map((d) => d.id));
+        const added = result.data.activeDrops.filter((d) => !prevIds.has(d.id)).length;
+        if (added > 0) setNewDeals((n) => n + added);
+        return result.data;
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -84,7 +91,7 @@ export function FeedClient({
   }, [refreshFeed]);
 
   useEffect(() => {
-    const timer = setInterval(refreshFeed, 60000);
+    const timer = setInterval(refreshFeed, 10000);
     return () => clearInterval(timer);
   }, [refreshFeed]);
 
